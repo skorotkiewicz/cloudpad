@@ -27,6 +27,9 @@
       <g id="art-star"><path d="M13 5Q16 -1 19 5L22 10L28 11Q33 12 29 16L25 21L26 27Q26 32 21 29L16 26L10 29Q5 31 6 26L7 20L3 16Q-1 12 4 11L10 10Z" fill="#fff290"/><path d="M12 15v2m8-2v2"/></g>
       <g id="art-heart"><path fill="#ff6989" d="M16 29Q1 19 2 11C3 3 12 2 16 9C20 2 29 3 30 11Q31 19 16 29Z"/><path stroke="#fff" d="M7 12q0 -3 3 -3"/></g>
       <g id="art-leaf"><path d="M16 30Q16 21 11 15"/><path fill="#73db89" d="M14 20Q2 22 2 9Q16 7 14 20ZM16 19Q12 3 30 3Q31 19 16 19Z"/></g>
+      <g id="art-xp" stroke-width="2.3"><path d="M16 5Q20 -1 24 6L28 12L35 13Q41 14 36 20L31 26L32 33Q32 39 26 36L20 33L12 37Q6 39 7 32L8 25L3 19Q-1 13 6 13L13 12Z" fill="#ffb121"/><path d="M18 7Q20 4 22 8L26 15L34 16L28 22L29 32L20 28L11 32L12 23L6 16L15 15Z" stroke="none" fill="#ffe654"/><path stroke="white" d="M10 17l5-1 3-6"/></g>
+      <g id="art-coin"><circle cx="20" cy="20" r="17.8" fill="#ffac18" stroke-width="2.4"/><circle cx="19" cy="18.5" r="14.9" fill="#ffda38" stroke="none"/><circle cx="19" cy="19" r="11.5" stroke="#e98a0a"/><path d="M19 11L24 19L19 27L14 19Z" fill="#fffa94" stroke="#f0aa1d"/><path stroke="white" d="M7 14Q9 9 14 7m-8 12v1"/></g>
+      <g id="art-book" stroke-width="2.2"><rect x="5" y="3" width="22" height="26" rx="4" fill="#50aaa0"/><path d="M10 4V22M27 22H9Q4 23 6 27Q7 29 10 29H27V22" fill="#fff7de"/><path d="M14 9h8m-8 4h6" stroke="white"/><path d="M19 24v7l3-2 2 2v-7" fill="#ff936b" stroke-width="1.7"/></g>
     </defs>
   </svg>
   <svg id="landscape" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
@@ -111,11 +114,29 @@
   </svg>
   <canvas id="pixelLandscape" class="pixel-art" aria-hidden="true"></canvas>
   <div id="pixelSkyDetails" class="pixel-art" aria-hidden="true"><canvas id="pixelBalloon"></canvas></div>
+  <div id="islandSky" class="island-only" aria-hidden="true">
+    <svg viewBox="0 0 1440 210" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="islandCloudPaint" x2="0" y2="1"><stop offset=".45" stop-color="#fffefa"/><stop offset=".92" stop-color="#ecfbff"/><stop offset="1" stop-color="#c6edff"/></linearGradient>
+        <g id="islandPuff"><path fill="url(#islandCloudPaint)" d="M0 94Q1 75 29 77Q35 48 69 55C73 12 127 4 148 34C185 -24 269 0 270 57Q312 44 322 78Q354 77 363 95Q289 102 201 99Q78 105 0 94"/><path d="M24 110h81m12 0h15m117 -2h97" stroke="#fff" stroke-width="5" opacity=".7"/></g>
+        <g id="islandBird" fill="none" stroke="#41799d" stroke-width="3.5"><path d="M0 0Q11 -2 15 9Q18 -2 30 -3"/></g>
+      </defs>
+      <g class="clouds"><use href="#islandPuff" transform="translate(-138,44)scale(1.34)"/><use href="#islandPuff" transform="translate(322,57)scale(.44)"/><use href="#islandPuff" transform="translate(1078,84)scale(.7)"/><use href="#islandPuff" transform="translate(1240,34)scale(1.45)"/></g>
+      <g fill="#89d8ee"><path d="M0 211V160Q30 151 57 178Q126 125 174 181Q221 162 288 206L472 190L600 211M1020 211L1156 185Q1188 169 1212 184Q1296 94 1370 175L1440 139V211"/></g>
+      <path fill="#61c6d9" d="M0 211V188Q84 134 159 203L347 211M1166 211Q1230 177 1314 199Q1367 161 1440 179V211"/>
+      <g id="islandBirds"><use href="#islandBird" transform="translate(239 115)rotate(-9)"/><use href="#islandBird" transform="translate(288 136)scale(.63)"/><use href="#islandBird" transform="translate(1164 79)scale(.72)rotate(10)"/></g>
+    </svg>
+  </div>
+  <canvas id="world" class="island-only" aria-label="3D island. Drag to rotate and double click to reset."></canvas>
   <header>
     <h1 class="brand" aria-label="Cloudpad">
       <svg id="logo" class="illustrated-art" viewBox="0 0 70 50" aria-hidden="true"><use href="#art-logo"/></svg><span class="illustrated-art">Cloudpad</span>
       <canvas id="pixelLogo" class="pixel-art" aria-hidden="true"></canvas><canvas id="pixelWordmark" class="pixel-art" aria-hidden="true"></canvas>
     </h1>
+    <div id="metrics" class="row island-only">
+      <button id="level" class="counter" title="Island progress"><svg class="icon" viewBox="0 0 40 40"><use href="#art-xp"/></svg><span id="lvl">Lv. 1</span><span id="xpBar"><span id="xpText">0 / 50 XP</span></span></button>
+      <button id="balance" class="counter" title="Spend coins in the island shop"><svg class="icon" viewBox="0 0 40 40"><use href="#art-coin"/></svg><span id="coins">0</span></button>
+    </div>
     <div class="tools">
       <button class="key square" id="sound" aria-label="Typing sounds" aria-pressed="false"></button>
       <button class="key" id="btnTheme" aria-label="Change sky" aria-expanded="false" aria-controls="skyMenu">
@@ -132,6 +153,18 @@
       </button>
     </div>
   </header>
+  <nav id="activities" class="island-only" aria-label="Island activities">
+    <button id="quests"><span class="tile"><svg viewBox="0 0 52 52" aria-hidden="true">
+      <g transform="rotate(8 26 26)"><rect x="10" y="7" width="32" height="41" rx="5" fill="#da8651"/><rect x="14" y="11" width="24" height="32" rx="2" fill="#fff8df"/><path fill="#ffc844" d="M18 13V8H22A4 4 0 0 1 30 8H34V13Z"/><path d="M19 22l2 2 4-5m-6 13l2 2 4-5" stroke="#36a568" stroke-width="3"/><path d="M29 22h5m-5 10h5"/></g>
+    </svg><i id="badge" aria-hidden="true">!</i></span>Quests</button>
+    <button id="shop"><span class="tile"><svg viewBox="0 0 52 52" aria-hidden="true"><path fill="#ffc565" d="M7 18H45V45H7Z"/><path fill="#75cdef" d="M12 27H24V44H12ZM29 27H40V37H29Z"/><path fill="#ff654a" d="M4 16L11 6H41L48 16V19Q45 27 37 21Q34 26 26 21Q21 26 15 21Q5 26 4 19Z"/><path d="M16 7L13 16V21Q20 25 25 21V7M33 7L37 16V21Q42 24 47 20V16L40 7" fill="#fff7df" stroke="none"/><path d="M5 16H47M13 16V21M25 16V21M37 16V21M4 45H48"/></svg></span>Shop</button>
+    <button id="fish"><span class="tile"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M13 32Q8 23 3 24Q4 35 9 37L5 46Q13 47 19 40Z" fill="#ffad3b"/><path d="M19 29L15 17Q21 12 29 16M28 34L34 41Q38 38 38 33" fill="#ffa341"/><path fill="#54b8f5" d="M13 32Q23 3 42 13Q57 34 19 40Z"/><path d="M17 36Q39 29 42 15Q53 32 19 39" stroke="none" fill="#dcf9ff"/><path d="M29 17Q26 26 39 32"/><circle cx="38" cy="20" r="2" fill="currentColor"/><path d="M28 29Q15 27 19 34Q25 37 28 29" fill="#ffba43"/><circle cx="44" cy="5" r="3" fill="#87ecff"/></svg></span>Fish</button>
+  </nav>
+  <nav id="camera" class="island-only" hidden aria-label="View controls">
+    <button id="closer" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+    <button id="farther" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+    <button id="resetView" title="Reset camera" aria-label="Reset camera"><svg viewBox="0 0 24 24"><path d="M3 9A9 9 0 1 1 4 17M3 3v6h6"/></svg></button>
+  </nav>
   <main inert>
     <div class="workspace">
       <button id="cat" aria-label="Pet the cat" title="Pet Mochi">
@@ -182,6 +215,7 @@
           <div class="status">
             <button id="counts" title="View writing statistics"><span><b id="wordCount">0</b> <span id="wordUnit">words</span></span><i></i><span><b id="charCount">0</b> <span id="charUnit">characters</span></span><i></i><span id="lineCol">Ln 1, Col 1</span></button>
             <button id="goal" title="Set a word goal"><svg class="icon" viewBox="0 0 32 32"><use href="#art-leaf"/></svg><span id="progress">Set goal</span></button>
+            <button type="button" class="key primary island-only" id="inspire" aria-label="Inspire me" title="Story spark"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-wand"/></svg><span>Inspire me</span></button>
             <span class="row"><svg id="checkmark" viewBox="0 0 24 24"><path d="M6 20a5 5 0 0 1-1-10 7 7 0 0 1 14 0 5 5 0 0 1-1 10Z"/><path d="m9 13 2 2 4-4"/></svg><span id="recordingStatus" class="pending">Loading…</span></span>
           </div>
         </section>
@@ -195,6 +229,10 @@
       </nav>
     </div>
   </main>
+  <dialog id="adventure" aria-labelledby="activityTitle">
+    <div class="dialogTitle row"><h2 id="activityTitle"></h2></div>
+    <div id="activity" class="panel"></div>
+  </dialog>
   <dialog id="notebook" aria-labelledby="pageTitle">
     <div class="dialogTitle row"><h2 id="pageTitle">Notebook pages</h2></div>
     <div class="panel">
@@ -222,7 +260,7 @@
   <dialog id="prefs" aria-labelledby="prefsTitle">
     <div class="dialogTitle row"><h2 id="prefsTitle">Settings</h2></div>
     <div class="panel">
-      <label class="option">Appearance<select id="appearance"><option value="illustrated">Illustrated notebook</option><option value="pixel">Pixel classic</option></select></label>
+      <label class="option">Appearance<select id="appearance"><option value="illustrated">Illustrated notebook</option><option value="pixel">Pixel classic</option><option value="island">Writing Island (3D)</option></select></label>
       <label class="option">Typeface<select id="typeface"><option value="mono">DM Mono</option><option value="round">Nunito</option><option value="serif">Georgia</option></select></label>
       <label class="option">Text size<select id="fontSize"><option value="0">Default</option><option>16</option><option>18</option><option>20</option><option>24</option></select></label>
       <label class="option">Ruled paper<input type="checkbox" id="ruled"></label>

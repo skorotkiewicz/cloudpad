@@ -6,6 +6,7 @@ import "@fontsource/nunito/latin-800.css";
 import "@fontsource/nunito/latin-900.css";
 import "./styles.css";
 import "./pixel-theme.css";
+import "./island-theme.css";
 import { initPixelArt, paintPixelSky, drawPixelScenery, drawPixelCat } from "./pixel-art.js";
 import { openNotebookStorage, saveNotebookChange } from "./notebook-storage.js";
 
@@ -23,7 +24,9 @@ try {
   Object.assign(prefs, saved);
 } catch { /* Settings are optional. */ }
 
-if (prefs.appearance !== 'pixel') prefs.appearance = 'illustrated';
+if (!['illustrated', 'pixel', 'island'].includes(prefs.appearance)) prefs.appearance = 'illustrated';
+let island, islandLoading;
+let pendingIslandWords = 0;
 
 function blankPage(name, order) {
   const id = crypto.getRandomValues(new Uint32Array(4)).join('-');
@@ -364,8 +367,14 @@ editor.addEventListener('beforeinput', event => {
   }
 });
 editor.addEventListener('input', event => {
+  const previousWords = stats.words;
   const type = event.inputType;
   record(['insertText','deleteContentBackward','insertCompositionText'].includes(type) ? type : null);
+  const addedWords = stats.words - previousWords;
+  if (prefs.appearance === 'island' && addedWords > 0) {
+    if (island) island.write(addedWords);
+    else pendingIslandWords += addedWords;
+  }
   if (!event.isComposing && type !== 'insertFromPaste') reactToTyping(event.data);
 });
 $('undo').onclick = () => restore(-1);
@@ -470,6 +479,7 @@ function setScene(scene) {
   }
   $('sceneIcon').setAttribute('href', '#art-'+scene);
   if (root.dataset.look === 'pixel') paintPixelSky(scene);
+  if (root.dataset.look === 'island') island?.update();
   toggleMenu(false);
 }
 $('btnTheme').onclick = () => toggleMenu(skyMenu.hidden);
@@ -483,6 +493,20 @@ function cycleScene() {
   setScene(scenes[(scenes.indexOf(prefs.sky)+1)%scenes.length]);
   storePrefs();
 }
+function syncIsland() {
+  const selected = root.dataset.look === 'island';
+  const visible = selected && !$('prefs').open && !document.body.classList.contains('focused');
+  island?.setActive(visible);
+  if (!selected || island || islandLoading) return;
+  islandLoading = import('./game.js').then(({ createGame }) => {
+    island = createGame(prefs, { notify, chime, burst });
+    syncIsland();
+    island.write(pendingIslandWords);
+    pendingIslandWords = 0;
+  }).catch(() => {
+    if (root.dataset.look === 'island') notify('Could not load Writing Island. Your notebook still works.');
+  }).finally(() => { islandLoading = null; });
+}
 function applyAppearance() {
   if (root.dataset.look === prefs.appearance) return;
   if (prefs.appearance === 'pixel') {
@@ -494,10 +518,13 @@ function applyAppearance() {
     drawPixelCat($('cat').classList.contains('awake'), pixelPaw, pixelPaw);
   }
   root.dataset.look = prefs.appearance;
+  editor.placeholder = prefs.appearance === 'island' ? 'Start writing to earn XP and coins…' : 'Start writing...';
+  syncIsland();
 }
 function applyPrefs() {
   applyAppearance();
   document.body.classList.toggle('still',prefs.still);
+  if (prefs.appearance === 'island') island?.update();
   $('sheet').classList.toggle('numbered',prefs.linenos);
   $('shell').classList.toggle('plain',!prefs.ruled);
   editor.spellcheck = prefs.spell;
@@ -514,9 +541,14 @@ for (const input of $('prefs').querySelectorAll('input,select')) {
   input[prop] = prefs[input.id];
   input.onchange = () => { prefs[input.id] = input[prop]; applyPrefs(); storePrefs() };
 }
-$('settings').onclick = () => $('prefs').showModal();
+$('settings').onclick = () => {
+  $('prefs').showModal();
+  syncIsland();
+};
+$('prefs').addEventListener('close', syncIsland);
 function toggleFocus() {
   document.body.classList.toggle('focused');
+  syncIsland();
   editor.focus();
   layoutNumbers();
 }
@@ -707,6 +739,7 @@ function promptStory() {
   $('story').showModal();
 }
 $('genre').onchange = $('shuffle').onclick = shufflePrompt;
+$('inspire').onclick = promptStory;
 $('usePrompt').onclick = () => {
   $('story').close();
   insert($('prompt').textContent+' ');
@@ -726,7 +759,7 @@ const commands = [
   ['Writing stats',showStats,'Ctrl+Shift+S','statistics word count'],
   ['Toggle focus mode',toggleFocus,'F11','zen'],
   ['Change sky',cycleScene,'Ctrl+Shift+T','theme daylight sunset moonlight light dark'],
-  ['Settings', $('settings').onclick,'','font line numbers appearance illustrated pixel classic'],
+  ['Settings', $('settings').onclick,'','font line numbers appearance illustrated pixel classic writing island 3d'],
   ['Read aloud / stop',speak,'','speech'],
   ['Convert to UPPERCASE',transform(text => text.toUpperCase())],
   ['Convert to lowercase',transform(text => text.toLowerCase())],
