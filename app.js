@@ -3,14 +3,13 @@ const editor = $('textarea');
 const filename = $('fileName');
 const draftKey = 'cloudpad-draft';
 const prefs = {
-  sky: 'day', typeface: 'mono', fontSize: '0', ruled: true, linenos: true, spell: false,
+  sky: 'day', typeface: 'mono', fontSize: '0', ruled: true, linenos: true, highlight: true, spell: false,
   sound: false, sparkles: true, companion: true, still: matchMedia('(prefers-reduced-motion: reduce)').matches
 };
 try {
   const saved = JSON.parse(localStorage.getItem('cloudpad-prefs')) || {};
   // Older settings saved the disabled default even when only the sky changed.
   if (!saved.version) delete saved.linenos;
-  delete saved.highlight; // The original highlighter has no toggle.
   Object.assign(prefs, saved);
 } catch { /* Settings are optional. */ }
 
@@ -501,7 +500,7 @@ const classicTokens = new RegExp(classicRules.map(([kind, pattern]) => `(?<${kin
 let paintedText;
 function renderHighlights() {
   const text = editor.value;
-  if (!text || text.length > 150000) {
+  if (!prefs.highlight || !text || text.length > 150000) {
     sheet.classList.remove('highlighted');
     return;
   }
@@ -697,6 +696,7 @@ function applyPrefs() {
   style.setProperty('--write', {mono:'var(--mono)',round:'var(--ui)',serif:'Georgia, serif'}[prefs.typeface]);
   style.setProperty('--size', +prefs.fontSize ? prefs.fontSize+'px' : '');
   style.setProperty('--line', +prefs.fontSize ? (+prefs.fontSize+20)+'px' : '');
+  renderHighlights();
   layoutNumbers();
 }
 for (const input of $('prefs').querySelectorAll('input,select')) {
