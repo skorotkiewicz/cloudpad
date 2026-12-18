@@ -1,11 +1,14 @@
 const $ = id => document.getElementById(id);
 const editor = $('textarea');
 const prefs = {
-  sky: 'day', typeface: 'mono', fontSize: '0', ruled: true, linenos: false, spell: false,
+  sky: 'day', typeface: 'mono', fontSize: '0', ruled: true, linenos: true, spell: false,
   sound: false, sparkles: true, companion: true, still: matchMedia('(prefers-reduced-motion: reduce)').matches
 };
 try {
-  Object.assign(prefs, JSON.parse(localStorage.getItem('cloudpad-prefs')));
+  const saved = JSON.parse(localStorage.getItem('cloudpad-prefs')) || {};
+  // Older settings saved the disabled default even when only the sky changed.
+  if (!saved.version) delete saved.linenos;
+  Object.assign(prefs, saved);
   editor.value = localStorage.getItem('living-textarea-content') || '';
   $('fileName').textContent = localStorage.getItem('cloudpad-name') || 'Untitled';
 } catch { /* Storage is optional. */ }
@@ -371,7 +374,7 @@ function storeDocument() {
   }
 }
 function storePrefs() {
-  try { localStorage.setItem('cloudpad-prefs', JSON.stringify(prefs)) }
+  try { localStorage.setItem('cloudpad-prefs', JSON.stringify({ ...prefs, version: 2 })) }
   catch { notify('Settings will reset when you leave this page.') }
 }
 function snapshot() {
