@@ -247,6 +247,7 @@ main { min-height:max(645px,100dvh); padding:52px 0 0 }
 .status button { font-size:14px; gap:11px; font-weight:800 }
 .status .row { gap:6px; white-space:nowrap }
 #checkmark { color:#298761; fill:#c4f4ce; width:21px; height:21px }
+.status:has(.pending) #checkmark { color:#926b26; fill:#ffe4a8 }
 .status:has(.error) #checkmark { color:#c3424a; fill:#ffada4 }
 #recordingStatus::before { display:none }
 #goal { margin-left:auto; gap:5px; border-radius:15px; padding:4px 7px; background:linear-gradient(to right,#64d59255 var(--progress),transparent var(--progress)) }

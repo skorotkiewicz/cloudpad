@@ -1,9 +1,9 @@
 import "./styles.css";
+import { openNotebookStorage, saveNotebookChange } from "./notebook-storage.js";
 
 const $ = id => document.getElementById(id);
 const editor = $('textarea');
 const filename = $('fileName');
-const draftKey = 'cloudpad-draft';
 const prefs = {
   sky: 'day', typeface: 'mono', fontSize: '0', ruled: true, linenos: true, highlight: true, spell: false,
   sound: false, sparkles: true, companion: true, still: matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -15,28 +15,14 @@ try {
   Object.assign(prefs, saved);
 } catch { /* Settings are optional. */ }
 
-let draftSaved = true;
-// The first page inherits the original single-document draft.
-const bookKey = 'cloudpad-notebook';
-const blankPage = name => ({ name, text: '', goal: 0 });
-let pages = [blankPage('Untitled'), blankPage('Ideas'), blankPage('Dreams')];
+function blankPage(name, order) {
+  const id = crypto.getRandomValues(new Uint32Array(4)).join('-');
+  return { id, order, name, text: '', goal: 0 };
+}
+let pages = ['Untitled', 'Ideas', 'Dreams'].map(blankPage);
 let active = 0;
-try {
-  const saved = JSON.parse(localStorage.getItem(bookKey));
-  if (saved?.pages?.length) {
-    pages = saved.pages;
-    active = saved.active;
-  } else {
-    const stored = localStorage.getItem(draftKey);
-    const draft = stored === null
-      ? { text: localStorage.getItem('living-textarea-content'), name: localStorage.getItem('cloudpad-name') }
-      : JSON.parse(stored);
-    pages[0].text = draft?.text ?? '';
-    pages[0].name = draft?.name || 'Untitled';
-  }
-} catch { draftSaved = false; }
-editor.value = pages[active].text;
-filename.textContent = pages[active].name;
+let notebookDb;
+const saveStates = new Map();
 const histories = new WeakMap();
 const stickers = ['star', 'heart', 'night', 'leaf', 'day', 'wand'];
 function icon(name) {
@@ -76,11 +62,11 @@ function openNotebook() {
   $('pageList').children[active].scrollIntoView({block:'nearest'});
 }
 $('newPage').onclick = () => {
-  pages.push(blankPage('Untitled'));
-  switchPage(pages.length - 1);
+  pages.push(blankPage('Untitled', pages.length));
+  switchPage(pages.length - 1, true);
   $('changeTitle').click();
 };
-function switchPage(index) {
+function switchPage(index, isNew = false) {
   $('notebook').close();
   rememberCursor();
   histories.set(pages[active], { revisions, revision });
@@ -96,7 +82,7 @@ function switchPage(index) {
   const entry = revisions[revision];
   editor.setSelectionRange(entry.start, entry.end);
   editor.scrollTop = entry.scroll;
-  storeDocument();
+  saveChange(isNew ? page : undefined, page.id);
   refresh();
 }
 
@@ -132,13 +118,35 @@ function notify(message) {
   $('toast').hidden = false;
   toastTimer = setTimeout(() => $('toast').hidden = true, 2400);
 }
-function storeDocument() {
+function updateSaveStatus() {
+  const status = $('recordingStatus');
+  const failed = !notebookDb || [...saveStates.values()].some(state => state.failed);
+  const pending = !failed && saveStates.size > 0;
+  status.textContent = failed ? 'Not saved' : pending ? 'Saving…' : 'Saved locally';
+  status.classList.toggle('error', failed);
+  status.classList.toggle('pending', pending);
+  status.parentElement.title = failed ? 'Autosave failed. Use Save to download your page.' : '';
+}
+async function saveChange(page, activeId) {
+  if (!notebookDb) return;
+  // Page edits and bookmark selection track their own writes. An older
+  // transaction cannot mark a more recent edit as saved.
+  const keys = [page?.id, activeId === undefined ? undefined : 'active'].filter(key => key !== undefined);
+  const state = { failed: false };
+  for (const key of keys) saveStates.set(key, state);
+  updateSaveStatus();
   try {
-    Object.assign(pages[active], { text: editor.value, name: filename.textContent });
-    localStorage.setItem(bookKey, JSON.stringify({ pages, active }));
-    localStorage.removeItem(draftKey);
-    draftSaved = true;
-  } catch { draftSaved = false; }
+    await saveNotebookChange(notebookDb, { page, activeId });
+    for (const key of keys) if (saveStates.get(key) === state) saveStates.delete(key);
+  } catch {
+    state.failed = true;
+  }
+  updateSaveStatus();
+}
+function storeDocument() {
+  const page = pages[active];
+  Object.assign(page, { text: editor.value, name: filename.textContent });
+  saveChange(page);
 }
 function storePrefs() {
   try { localStorage.setItem('cloudpad-prefs', JSON.stringify({ ...prefs, version: 2 })) }
@@ -230,9 +238,6 @@ function refresh() {
   }
   const tab = $('pages').querySelector('[aria-pressed=true]');
   tab.setAttribute('aria-label', tab.title = `${active+1}. ${filename.textContent}`);
-  const status = $('recordingStatus');
-  status.textContent = draftSaved ? 'Saved locally' : 'Not saved';
-  status.classList.toggle('error', !draftSaved);
 }
 function updatePosition() {
   const index = editor.selectionDirection === 'backward' ? editor.selectionStart : editor.selectionEnd;
@@ -560,13 +565,7 @@ $('cancelClear').onclick = () => $('clearBox').close();
 $('acceptClear').onclick = () => {
   $('clearBox').close();
   replace('');
-  if (draftSaved) {
-    // Remove the previous version's copy without ever relying on its absence.
-    try { localStorage.removeItem('living-textarea-content') } catch { /* The new draft still takes precedence. */ }
-    notify('Blank draft saved. Undo to restore.');
-  } else {
-    notify('Cleared here, but the browser couldn’t save it. The old draft may return after refresh.');
-  }
+  notify('Cleared. Undo to restore.');
 };
 $('copy').onclick = async () => {
   if (!editor.value) return notify('Nothing to copy yet.');
@@ -770,7 +769,7 @@ cmdInput.onkeydown = event => {
 };
 let tabEscaped = false;
 document.addEventListener('keydown',event => {
-  if (event.isComposing || event.target === titleInput || document.querySelector('dialog[open]')) return;
+  if (editor.closest('main').inert || event.isComposing || event.target === titleInput || document.querySelector('dialog[open]')) return;
   const key = event.key.toUpperCase();
   const ctrl = event.ctrlKey || event.metaKey;
   if (key === 'ESCAPE') {
@@ -810,9 +809,27 @@ window.addEventListener('resize', () => {
   cancelAnimationFrame(resizeFrame);
   resizeFrame = requestAnimationFrame(layoutNumbers);
 });
-setScene(prefs.sky);
-paintSound();
-applyPrefs();
-refresh();
-document.fonts.ready.then(layoutNumbers);
-if (matchMedia('(pointer:fine)').matches) editor.focus({preventScroll:true});
+async function startNotebook() {
+  setScene(prefs.sky);
+  paintSound();
+  applyPrefs();
+  try {
+    const saved = await openNotebookStorage(pages);
+    notebookDb = saved.db;
+    pages = saved.pages;
+    active = Math.max(0, pages.findIndex(page => page.id === saved.activeId));
+  } catch {
+    notify('Could not open browser storage. Use Save to download any new writing.');
+  }
+  editor.value = pages[active].text;
+  filename.textContent = pages[active].name;
+  revisions = [snapshot()];
+  updateSaveStatus();
+  refresh();
+  editor.closest('main').inert = false;
+  document.fonts.ready.then(layoutNumbers);
+  if (matchMedia('(pointer:fine)').matches && document.activeElement === document.body) {
+    editor.focus({ preventScroll: true });
+  }
+}
+startNotebook();
