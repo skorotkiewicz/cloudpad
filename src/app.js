@@ -1,11 +1,13 @@
 import "./styles.css";
+import "./pixel-theme.css";
+import { initPixelArt, paintPixelSky, drawPixelScenery, drawPixelCat } from "./pixel-art.js";
 import { openNotebookStorage, saveNotebookChange } from "./notebook-storage.js";
 
 const $ = id => document.getElementById(id);
 const editor = $('textarea');
 const filename = $('fileName');
 const prefs = {
-  sky: 'day', typeface: 'mono', fontSize: '0', ruled: true, linenos: true, highlight: true, spell: false,
+  sky: 'day', appearance: 'illustrated', typeface: 'mono', fontSize: '0', ruled: true, linenos: true, highlight: true, spell: false,
   sound: false, sparkles: true, companion: true, still: matchMedia('(prefers-reduced-motion: reduce)').matches
 };
 try {
@@ -14,6 +16,8 @@ try {
   if (!saved.version) delete saved.linenos;
   Object.assign(prefs, saved);
 } catch { /* Settings are optional. */ }
+
+if (prefs.appearance !== 'pixel') prefs.appearance = 'illustrated';
 
 function blankPage(name, order) {
   const id = crypto.getRandomValues(new Uint32Array(4)).join('-');
@@ -410,11 +414,18 @@ function burst(x,y,heart=false) {
     animation.onfinish = () => particle.remove();
   }
 }
-let sleepTimer;
+let sleepTimer, pixelPaw = false;
 function wakeCat() {
   clearTimeout(sleepTimer);
   $('cat').classList.add('awake');
-  sleepTimer = setTimeout(() => $('cat').classList.remove('awake'),1800);
+  if (prefs.appearance === 'pixel') {
+    pixelPaw = !pixelPaw;
+    drawPixelCat(true, pixelPaw, pixelPaw);
+  }
+  sleepTimer = setTimeout(() => {
+    $('cat').classList.remove('awake');
+    if (prefs.appearance === 'pixel') drawPixelCat();
+  }, 1800);
 }
 $('cat').onclick = () => {
   if (!prefs.still) wakeCat();
@@ -436,6 +447,8 @@ function reactToTyping(data) {
 
 // Appearance and dialogs.
 const scenes = ['day','dusk','night'];
+const root = document.documentElement;
+let pixelArtReady = false;
 const skyMenu = $('skyMenu');
 function toggleMenu(show) {
   skyMenu.hidden = !show;
@@ -443,13 +456,14 @@ function toggleMenu(show) {
 }
 function setScene(scene) {
   if (!scenes.includes(scene)) scene = 'day';
-  document.documentElement.dataset.sky = prefs.sky = scene;
+  root.dataset.sky = prefs.sky = scene;
   for (const option of skyMenu.children) {
     const active = option.dataset.scene === scene;
     option.setAttribute('aria-pressed', active);
     if (active) $('sceneLabel').textContent = option.textContent;
   }
   $('sceneIcon').setAttribute('href', '#art-'+scene);
+  if (root.dataset.look === 'pixel') paintPixelSky(scene);
   toggleMenu(false);
 }
 $('btnTheme').onclick = () => toggleMenu(skyMenu.hidden);
@@ -463,7 +477,20 @@ function cycleScene() {
   setScene(scenes[(scenes.indexOf(prefs.sky)+1)%scenes.length]);
   storePrefs();
 }
+function applyAppearance() {
+  if (root.dataset.look === prefs.appearance) return;
+  if (prefs.appearance === 'pixel') {
+    if (!pixelArtReady) {
+      initPixelArt();
+      pixelArtReady = true;
+    }
+    paintPixelSky(prefs.sky);
+    drawPixelCat($('cat').classList.contains('awake'), pixelPaw, pixelPaw);
+  }
+  root.dataset.look = prefs.appearance;
+}
 function applyPrefs() {
+  applyAppearance();
   document.body.classList.toggle('still',prefs.still);
   $('sheet').classList.toggle('numbered',prefs.linenos);
   $('shell').classList.toggle('plain',!prefs.ruled);
@@ -693,7 +720,7 @@ const commands = [
   ['Writing stats',showStats,'Ctrl+Shift+S','statistics word count'],
   ['Toggle focus mode',toggleFocus,'F11','zen'],
   ['Change sky',cycleScene,'Ctrl+Shift+T','theme daylight sunset moonlight light dark'],
-  ['Settings', $('settings').onclick,'','font line numbers'],
+  ['Settings', $('settings').onclick,'','font line numbers appearance illustrated pixel classic'],
   ['Read aloud / stop',speak,'','speech'],
   ['Convert to UPPERCASE',transform(text => text.toUpperCase())],
   ['Convert to lowercase',transform(text => text.toLowerCase())],
@@ -807,7 +834,10 @@ document.addEventListener('keydown',event => {
 let resizeFrame;
 window.addEventListener('resize', () => {
   cancelAnimationFrame(resizeFrame);
-  resizeFrame = requestAnimationFrame(layoutNumbers);
+  resizeFrame = requestAnimationFrame(() => {
+    if (prefs.appearance === 'pixel') drawPixelScenery(prefs.sky);
+    layoutNumbers();
+  });
 });
 async function startNotebook() {
   setScene(prefs.sky);

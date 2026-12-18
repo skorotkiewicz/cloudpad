@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-sky="day">
+<html lang="en" data-sky="day" data-look="illustrated">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -109,18 +109,23 @@
       <g id="wildflowers"></g>
     </g>
   </svg>
+  <canvas id="pixelLandscape" class="pixel-art" aria-hidden="true"></canvas>
+  <div id="pixelSkyDetails" class="pixel-art" aria-hidden="true"><canvas id="pixelBalloon"></canvas></div>
   <header>
-    <h1 class="brand"><svg id="logo" viewBox="0 0 70 50" aria-hidden="true"><use href="#art-logo"/></svg>Cloudpad</h1>
+    <h1 class="brand" aria-label="Cloudpad">
+      <svg id="logo" class="illustrated-art" viewBox="0 0 70 50" aria-hidden="true"><use href="#art-logo"/></svg><span class="illustrated-art">Cloudpad</span>
+      <canvas id="pixelLogo" class="pixel-art" aria-hidden="true"></canvas><canvas id="pixelWordmark" class="pixel-art" aria-hidden="true"></canvas>
+    </h1>
     <div class="tools">
       <button class="key square" id="sound" aria-label="Typing sounds" aria-pressed="false"></button>
       <button class="key" id="btnTheme" aria-label="Change sky" aria-expanded="false" aria-controls="skyMenu">
-        <svg class="icon" viewBox="0 0 32 32"><use id="sceneIcon" href="#art-day"/></svg><span id="sceneLabel">Daylight</span>
+        <svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use id="sceneIcon" href="#art-day"/></svg><canvas id="pixelSceneIcon" class="icon pixel-art" aria-hidden="true"></canvas><span id="sceneLabel">Daylight</span>
         <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div id="skyMenu" class="menu" hidden>
-        <button data-scene="day"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-day"/></svg>Daylight</button>
-        <button data-scene="dusk"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-dusk"/></svg>Sunset</button>
-        <button data-scene="night"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-night"/></svg>Moonlight</button>
+        <button data-scene="day"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-day"/></svg><canvas class="icon pixel-art" data-pixel-sprite="day" aria-hidden="true"></canvas>Daylight</button>
+        <button data-scene="dusk"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-dusk"/></svg><canvas class="icon pixel-art" data-pixel-sprite="dusk" aria-hidden="true"></canvas>Sunset</button>
+        <button data-scene="night"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-night"/></svg><canvas class="icon pixel-art" data-pixel-sprite="night" aria-hidden="true"></canvas>Moonlight</button>
       </div>
       <button id="settings" class="key square" aria-label="Settings" title="Settings">
         <svg viewBox="0 0 24 24"><path d="M9.6 2h4.8l.6 2.6 1.9 1.1 2.6-.7 2.3 4-1.9 1.9v2.2l1.9 1.9-2.3 4-2.6-.7-1.9 1.1-.6 2.6H9.6L9 19.4l-1.9-1.1-2.6.7-2.3-4 1.9-1.9v-2.2L2.2 9l2.3-4 2.6.7L9 4.6Z"/><circle cx="12" cy="12" r="3.3"/></svg>
@@ -130,7 +135,7 @@
   <main inert>
     <div class="workspace">
       <button id="cat" aria-label="Pet the cat" title="Pet Mochi">
-        <svg id="kitten" viewBox="0 0 198 88" stroke-width="3.3">
+        <svg id="kitten" class="illustrated-art" aria-hidden="true" viewBox="0 0 198 88" stroke-width="3.3">
           <g id="tail"><path d="M133 63Q188 77 179 28" stroke-width="22"/><path d="M133 63Q188 77 179 28" stroke-width="15" stroke="#ffa958"/><path d="M176 36l11-2m-15 16 11 4" stroke="#dd6734" stroke-width="5" stroke-linecap="butt"/><path d="M179 28l.5 4" stroke="#fff9e6" stroke-width="15"/></g>
           <path fill="#ffa958" d="M55 71C44 11 139 1 158 57Q164 73 148 73Z"/>
           <path d="M101 25l2 10m12 -9 1 11m12 -8 2 9" stroke="#de713c" stroke-width="6"/>
@@ -146,7 +151,8 @@
             <path d="M27 50h6m43 0h6" stroke="#ff8984" stroke-width="6"/>
           </g>
           <g fill="#fff8e4"><g id="paw"><rect x="20" y="61" rx="11" width="29" height="23"/><path d="M30 78v5m8-5v5" stroke-width="2"/></g><use href="#paw" x="43"/></g>
-        </svg><span id="sleep">z <b>z</b> <strong>Z</strong></span>
+        </svg><span id="sleep" class="illustrated-art" aria-hidden="true">z <b>z</b> <strong>Z</strong></span>
+        <canvas id="pixelKitten" class="pixel-art" aria-hidden="true"></canvas><canvas id="pixelSleep" class="pixel-art" aria-hidden="true"></canvas>
       </button>
       <div id="book">
         <nav id="pages" aria-label="Notebook pages"></nav>
@@ -154,7 +160,7 @@
         <section id="shell" class="window" aria-label="Text editor">
           <div class="window-bar">
             <div class="title">
-              <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-file"/></svg>
+              <svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-file"/></svg><canvas class="icon pixel-art" data-pixel-sprite="file" aria-hidden="true"></canvas>
               <button id="changeTitle" title="Rename document"><span id="fileName">Untitled</span><svg viewBox="0 0 24 24"><path d="m3 21 5-1 13-13a3 3 0 0 0-4-4L4 16ZM14 6l4 4"/></svg></button>
               <input id="titleInput" aria-label="Document name" maxlength="100" hidden>
             </div>
@@ -181,11 +187,11 @@
         </section>
       </div>
       <nav class="actions" aria-label="Document actions">
-        <button class="key primary" id="btnSave" title="Save to file (Ctrl+S)"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-save"/></svg>Save</button>
-        <button class="key" id="btnLoad" title="Open file (Ctrl+O)"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-folder"/></svg>Open</button>
-        <button class="key" id="btnClear" title="Clear document (Ctrl+Shift+X)"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-trash"/></svg>Clear</button>
-        <button class="key" id="btnStats" title="Writing statistics (Ctrl+Shift+S)"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-stats"/></svg>Stats</button>
-        <button class="key" id="btnCmd" title="Magic commands (Ctrl+K)"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-wand"/></svg>Magic <kbd id="shortcut">Ctrl K</kbd></button>
+        <button class="key primary" id="btnSave" title="Save to file (Ctrl+S)"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-save"/></svg><canvas class="icon pixel-art" data-pixel-sprite="save" aria-hidden="true"></canvas>Save</button>
+        <button class="key" id="btnLoad" title="Open file (Ctrl+O)"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-folder"/></svg><canvas class="icon pixel-art" data-pixel-sprite="folder" aria-hidden="true"></canvas>Open</button>
+        <button class="key" id="btnClear" title="Clear document (Ctrl+Shift+X)"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-trash"/></svg><canvas class="icon pixel-art" data-pixel-sprite="trash" aria-hidden="true"></canvas>Clear</button>
+        <button class="key" id="btnStats" title="Writing statistics (Ctrl+Shift+S)"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-stats"/></svg><canvas class="icon pixel-art" data-pixel-sprite="stats" aria-hidden="true"></canvas>Stats</button>
+        <button class="key" id="btnCmd" title="Magic commands (Ctrl+K)"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-wand"/></svg><canvas class="icon pixel-art" data-pixel-sprite="wand" aria-hidden="true"></canvas>Magic <kbd id="shortcut">Ctrl K</kbd></button>
       </nav>
     </div>
   </main>
@@ -216,6 +222,7 @@
   <dialog id="prefs" aria-labelledby="prefsTitle">
     <div class="dialogTitle row"><h2 id="prefsTitle">Settings</h2></div>
     <div class="panel">
+      <label class="option">Appearance<select id="appearance"><option value="illustrated">Illustrated notebook</option><option value="pixel">Pixel classic</option></select></label>
       <label class="option">Typeface<select id="typeface"><option value="mono">DM Mono</option><option value="round">Nunito</option><option value="serif">Georgia</option></select></label>
       <label class="option">Text size<select id="fontSize"><option value="0">Default</option><option>16</option><option>18</option><option>20</option><option>24</option></select></label>
       <label class="option">Ruled paper<input type="checkbox" id="ruled"></label>
