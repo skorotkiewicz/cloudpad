@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cloudpad — Living Textarea</title>
-  <link rel="stylesheet" href="styles.css?v=cloudpad3">
-  <script defer src="app.js?v=cloudpad4"></script>
+  <link rel="stylesheet" href="styles.css?v=cloudpad5">
+  <script defer src="app.js?v=cloudpad5"></script>
 </head>
 <body>
   <canvas id="landscape" aria-hidden="true"></canvas>
@@ -49,7 +49,7 @@
         <button id="exitFocus" aria-label="Exit focus" title="Exit focus (Esc)"><svg viewBox="0 0 24 24"><path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/></svg></button>
         <div class="sheet" id="sheet">
           <div id="numbers" aria-hidden="true"></div>
-          <div id="syntax" class="writing" aria-hidden="true"></div>
+          <div id="highlights" class="writing" aria-hidden="true"></div>
           <div id="mirror" class="writing" aria-hidden="true"></div>
           <textarea id="textarea" class="writing" aria-label="Document text" placeholder="Start writing..." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
         </div>
@@ -74,7 +74,6 @@
       <label class="option">Text size<select id="fontSize"><option value="0">Default</option><option>16</option><option>18</option><option>20</option><option>24</option></select></label>
       <label class="option">Ruled paper<input type="checkbox" id="ruled"></label>
       <label class="option">Line numbers<input type="checkbox" id="linenos" checked></label>
-      <label class="option">Syntax highlighting<input type="checkbox" id="highlight" checked></label>
       <label class="option">Spell check<input type="checkbox" id="spell"></label>
       <label class="option">Typing sparkles<input type="checkbox" id="sparkles"></label>
       <label class="option">Cat companion<input type="checkbox" id="companion"></label>

@@ -3,13 +3,14 @@ const editor = $('textarea');
 const filename = $('fileName');
 const draftKey = 'cloudpad-draft';
 const prefs = {
-  sky: 'day', typeface: 'mono', fontSize: '0', ruled: true, linenos: true, highlight: true, spell: false,
+  sky: 'day', typeface: 'mono', fontSize: '0', ruled: true, linenos: true, spell: false,
   sound: false, sparkles: true, companion: true, still: matchMedia('(prefers-reduced-motion: reduce)').matches
 };
 try {
   const saved = JSON.parse(localStorage.getItem('cloudpad-prefs')) || {};
   // Older settings saved the disabled default even when only the sky changed.
   if (!saved.version) delete saved.linenos;
+  delete saved.highlight; // The original highlighter has no toggle.
   Object.assign(prefs, saved);
 } catch { /* Settings are optional. */ }
 
@@ -454,7 +455,7 @@ function refresh() {
   $('undo').disabled = revision === 0;
   $('redo').disabled = revision === revisions.length-1;
   updatePosition();
-  paintSyntax();
+  renderHighlights();
   layoutNumbers();
   syncScroll();
   const status = $('recordingStatus');
@@ -484,63 +485,42 @@ function measureWritingWidth() {
   const width = editor.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   sheet.style.setProperty('--writing-width', `${width}px`);
 }
-// Paint code without replacing the textarea: input, selection and editing stay native.
-const syntax = $('syntax');
-const keywords = new Set(`as async await break case catch class const continue debugger def default
-  delete do elif else enum except export extends finally fn for foreach from func function if implements
-  import in instanceof interface is lambda let match mod namespace new not of or package pass private
-  protected pub public raise return self static struct super switch this throw trait try type typeof
-  use var void while with yield`.split(/\s+/));
-const literals = new Set('true false null undefined NaN Infinity True False None nil'.split(' '));
-const syntaxLexers = new Map();
-function syntaxLexer(mode) {
-  if (syntaxLexers.has(mode)) return syntaxLexers.get(mode);
-  const comments = mode === 'python' ? String.raw`#[^\n]*` : String.raw`<!--[\s\S]*?(?:-->|$)|/\*[\s\S]*?(?:\*/|$)|//[^\n]*`;
-  const strings = String.raw`"(?:[^"\\\n]|\\[^\n])*"?|'(?:[^'\\\n]|\\[^\n])*'?`;
-  const identifier = String.raw`[$_\p{ID_Start}][$\p{ID_Continue}]*`;
-  const tokens = [
-    ['comment', comments],
-    ['tag', mode === 'css' ? String.raw`(?<![\w-])[-a-zA-Z_][\w-]*(?=[ \t]*:)` : String.raw`</?[A-Za-z][\w:-]*(?=[\s/>])[^<>\n]*>`],
-    ['string', strings + (mode === 'code' ? '|`(?:[^`\\\\]|\\\\[\\s\\S])*`?' : '')],
-    ['number', (mode === 'css' ? String.raw`#[\da-fA-F]{3,8}\b|` : '') + String.raw`\b(?:0[xX][\da-fA-F]+|0[bB][01]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b`],
-    ['call', identifier + String.raw`(?=[ \t]*\()`],
-    ['identifier', identifier]
-  ];
-  const lexer = new RegExp(tokens.map(([kind, pattern]) => `(?<${kind}>${pattern})`).join('|'), 'gu');
-  syntaxLexers.set(mode, lexer);
-  return lexer;
-}
-let paintedText, paintedMode;
-function paintSyntax() {
+// Original Living Textarea rules, matched once against the source rather than
+// repeatedly replacing text in generated markup.
+const highlights = $('highlights');
+const classicRules = [
+  ['comment', /\/\/[^\n]*|\/\*[\s\S]*?\*\//],
+  ['string', /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`/],
+  ['keyword', /\b(?:const|let|var|function|return|if|else|for|while|class|import|export|from|async|await|try|catch|finally|new|this|super|extends|implements|interface|type|enum|public|private|protected|static|abstract|default|switch|case|break|continue|do|in|of|instanceof|typeof|void|delete|yield|true|false|null|undefined)\b/],
+  ['number', /\b\d+\.?\d*\b/],
+  ['function', /\b[a-zA-Z_$][\w$]*(?=\s*\()/],
+  ['bracket', /[{}()[\]]/],
+  ['operator', /[=+\-*/%<>!&|^~?:]/]
+];
+const classicTokens = new RegExp(classicRules.map(([kind, pattern]) => `(?<${kind}>${pattern.source})`).join('|'), 'g');
+let paintedText;
+function renderHighlights() {
   const text = editor.value;
-  if (!prefs.highlight || !text || text.length > 150000) {
+  if (!text || text.length > 150000) {
     sheet.classList.remove('highlighted');
     return;
   }
-  const name = filename.textContent;
-  const mode = /\.pyw?$/i.test(name) ? 'python' : /\.css$/i.test(name) ? 'css' : 'code';
-  if (text !== paintedText || mode !== paintedMode) {
+  if (text !== paintedText) {
     const nodes = document.createDocumentFragment();
     let last = 0;
-    for (const token of text.matchAll(syntaxLexer(mode))) {
+    for (const token of text.matchAll(classicTokens)) {
       const { groups, index } = token;
-      const value = token[0];
-      const kind = groups.identifier !== undefined || groups.call !== undefined
-        ? keywords.has(value) ? 'keyword' : literals.has(value) ? 'number' : groups.call !== undefined ? 'call' : null
-        : Object.keys(groups).find(key => groups[key] !== undefined);
-      if (!kind) continue;
       if (index > last) nodes.append(text.slice(last, index));
       const span = document.createElement('span');
-      span.className = `syntax-${kind}`;
-      span.textContent = value;
+      span.className = 'token ' + classicRules.find(([kind]) => groups[kind] !== undefined)[0];
+      span.textContent = token[0];
       nodes.append(span);
-      last = index + value.length;
+      last = index + token[0].length;
     }
     nodes.append(text.slice(last));
-    syntax.replaceChildren(nodes);
-    syntax.toggleAttribute('data-trailing-newline', text.endsWith('\n'));
+    highlights.replaceChildren(nodes);
+    highlights.toggleAttribute('data-trailing-newline', text.endsWith('\n'));
     paintedText = text;
-    paintedMode = mode;
   }
   sheet.classList.add('highlighted');
 }
@@ -712,7 +692,6 @@ function applyPrefs() {
   $('sheet').classList.toggle('numbered',prefs.linenos);
   $('shell').classList.toggle('plain',!prefs.ruled);
   editor.spellcheck = prefs.spell;
-  paintSyntax();
   $('cat').hidden = !prefs.companion;
   const style = $('sheet').style;
   style.setProperty('--write', {mono:'var(--mono)',round:'var(--ui)',serif:'Georgia, serif'}[prefs.typeface]);
@@ -878,7 +857,7 @@ const commands = [
   ['Writing stats',showStats,'Ctrl+Shift+S','statistics word count'],
   ['Toggle focus mode',toggleFocus,'F11','zen'],
   ['Change sky',cycleScene,'Ctrl+Shift+T','theme daylight sunset moonlight light dark'],
-  ['Settings', $('settings').onclick,'','font line numbers syntax highlighting'],
+  ['Settings', $('settings').onclick,'','font line numbers'],
   ['Read aloud / stop',speak,'','speech'],
   ['Convert to UPPERCASE',transform(text => text.toUpperCase())],
   ['Convert to lowercase',transform(text => text.toLowerCase())],
