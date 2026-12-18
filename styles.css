@@ -2,6 +2,8 @@
   --ink: #25304c; --edge: #242d48; --muted: #596380;
   --paper: #fffefa; --key: #fffef6; --lip: #c9d4e5; --hover: #e4efff;
   --bar: #ffdf87; --rule: #dce5ed; --divider: #b7c4d4; --status: #f0f6ff;
+  --syntax-keyword: #75419e; --syntax-string: #267049; --syntax-number: #9c460c;
+  --syntax-comment: #657187; --syntax-call: #195eaa; --syntax-tag: #9c3568;
   --placeholder: #838ca3; --focus: #4262e2; --light: #fff9;
   --ui: Nunito, system-ui, sans-serif; --mono: 'DM Mono', monospace;
   --size: 18px; --line: 38px; --write: var(--mono);
@@ -15,6 +17,8 @@
   color-scheme: dark; --ink: #f2f1ff; --edge: #13152e; --muted: #c0c6e4;
   --paper: #272d49; --key: #394265; --lip: #1c203c; --hover: #505d8e;
   --bar: #4a5082; --rule: #3a4261; --divider: #454d70; --status: #303758;
+  --syntax-keyword: #dab0ff; --syntax-string: #a3e6ba; --syntax-number: #ffc587;
+  --syntax-comment: #a9b5d4; --syntax-call: #a0d4ff; --syntax-tag: #ffacd4;
   --placeholder: #a6afcf; --focus: #9dcfff; --light: #ffffff2b;
 }
 * { box-sizing: border-box }
@@ -93,6 +97,7 @@ main {
 .sheet { flex: 1; position: relative; --gutter: 0px; }
 .writing {
   font: 400 var(--size)/var(--line) var(--write); letter-spacing: 0; tab-size: 2;
+  font-kerning: none; font-variant-ligatures: none;
   padding: var(--top) 0 0; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal;
 }
 #textarea {
@@ -101,6 +106,22 @@ main {
   background: transparent; border: none; caret-color: var(--ink); scrollbar-width: thin;
   scrollbar-color: var(--lip) transparent;
 }
+#syntax {
+  display: none; position: absolute; pointer-events: none; unicode-bidi: plaintext;
+  left: calc(var(--pad) + var(--gutter)); top: calc(-1 * var(--scroll, 0px)); width: var(--writing-width);
+}
+#syntax[data-trailing-newline]::after { content: '\200b' }
+@media (forced-colors: none) {
+  .highlighted:not(.composing) #syntax { display: block }
+  .highlighted:not(.composing) #textarea { color: transparent }
+  .highlighted:not(.composing) #textarea::selection { color: transparent }
+}
+.syntax-keyword { color: var(--syntax-keyword) }
+.syntax-string { color: var(--syntax-string) }
+.syntax-number { color: var(--syntax-number) }
+.syntax-comment { color: var(--syntax-comment) }
+.syntax-call { color: var(--syntax-call) }
+.syntax-tag { color: var(--syntax-tag) }
 .sheet::before {
   content: ''; position: absolute; inset: 0 var(--pad) 0 calc(var(--pad) + var(--gutter));
   background: linear-gradient(transparent calc(100% - 1px), var(--rule) 0) 0 calc(var(--top) - var(--scroll, 0px)) / 100% var(--line);
@@ -110,7 +131,7 @@ main {
 #textarea::placeholder { color: var(--placeholder); opacity: 1 }
 #textarea::selection { background: #71acfa62 }
 .numbered { --gutter: 40px }
-#mirror { visibility: hidden; position: absolute; top: 0; left: calc(var(--pad) + var(--gutter)); }
+#mirror { width: var(--writing-width); visibility: hidden; position: absolute; top: 0; left: calc(var(--pad) + var(--gutter)); }
 #numbers { position: absolute; inset: 0; overflow: visible; pointer-events: none; color: var(--placeholder); font: 14px/var(--line) var(--mono); }
 #numbers span { position: absolute; text-align: right; width: calc(var(--pad) + 18px) }
 .sheet { overflow: hidden }
