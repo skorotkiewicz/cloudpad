@@ -1,13 +1,12 @@
 import "./styles.css";
-import "./pixel-theme.css";
-import { initPixelArt, paintPixelSky, drawPixelScenery, drawPixelCat } from "./pixel-art.js";
+import { createGame } from "./game.js";
 import { openNotebookStorage, saveNotebookChange } from "./notebook-storage.js";
 
 const $ = id => document.getElementById(id);
 const editor = $('textarea');
 const filename = $('fileName');
 const prefs = {
-  sky: 'day', appearance: 'illustrated', typeface: 'mono', fontSize: '0', ruled: true, linenos: true, highlight: true, spell: false,
+  sky: 'day', typeface: 'round', fontSize: '0', ruled: true, linenos: false, highlight: false, spell: false,
   sound: false, sparkles: true, companion: true, still: matchMedia('(prefers-reduced-motion: reduce)').matches
 };
 try {
@@ -17,7 +16,7 @@ try {
   Object.assign(prefs, saved);
 } catch { /* Settings are optional. */ }
 
-if (prefs.appearance !== 'pixel') prefs.appearance = 'illustrated';
+let game;
 
 function blankPage(name, order) {
   const id = crypto.getRandomValues(new Uint32Array(4)).join('-');
@@ -32,26 +31,7 @@ const stickers = ['star', 'heart', 'night', 'leaf', 'day', 'wand'];
 function icon(name) {
   return `<svg class="icon" aria-hidden="true" viewBox="0 0 32 32"><use href="#art-${name}"/></svg>`;
 }
-function showTabs() {
-  const tabs = $('pages');
-  tabs.replaceChildren();
-  const start = Math.max(0, active-2);
-  for (let i=start; i<start+3; i++) {
-    const button = document.createElement('button');
-    const sticker = stickers[i%stickers.length];
-    button.className = sticker;
-    button.innerHTML = icon(sticker);
-    button.setAttribute('aria-pressed', active === i);
-    button.setAttribute('aria-label', button.title = `${i+1}. ${pages[i].name}`);
-    button.onclick = () => active === i ? openNotebook() : switchPage(i);
-    tabs.append(button);
-  }
-  const add = document.createElement('button');
-  add.setAttribute('aria-label', add.title = 'Manage pages / add a page');
-  add.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>';
-  add.onclick = openNotebook;
-  tabs.append(add);
-}
+$('pages').onclick = () => openNotebook();
 function openNotebook() {
   $('pageList').replaceChildren();
   pages.forEach(({ name },i) => {
@@ -89,30 +69,6 @@ function switchPage(index, isNew = false) {
   saveChange(isNew ? page : undefined, page.id);
   refresh();
 }
-
-// Decorative details use a fixed seed so they stay put as the window resizes.
-function decorate() {
-  let seed = 7463;
-  function random() { seed = seed * 16807 % 2147483647; return seed / 2147483647 }
-  const colors = ['#fffefa','#ffd358','#fff8db','#ff9eab','#ffa75e'];
-  let flowers = '';
-  for (let i=0; i<210; i++) {
-    const x = random()*1440, y = 732 + random()*183;
-    if (y < 740 + Math.sin(x/430)*80) continue;
-    const scale = (y-700)*(.001+random()*.0018);
-    flowers += `<use href="#daisy" transform="translate(${x} ${y}) scale(${scale})" color="${colors[i%5]}"/>`;
-  }
-  for (const [x,y,size] of [[15,790,1.1],[61,817,1.55],[116,774,1],[144,854,1.4],[209,834,.85],[273,881,1.22],[1167,896,1.4],[1237,824,1.05],[1300,859,1.5],[1367,784,1.28],[1411,832,1.52],[1102,878,.8]]) {
-    const angle = random()*55 - 26;
-    const color = colors[Math.floor(random()*4)];
-    flowers += `<g transform="translate(${x} ${y}) scale(${size}) rotate(${angle})">
-      <path d="M0 97V45Q-25 43 -28 18Q-3 21 0 42V14H3V61Q11 38 35 41Q29 62 3 65V97Z" fill="#9cda6b"/>
-      <use href="#daisy" color="${color}"/></g>`;
-  }
-  $('wildflowers').innerHTML = flowers;
-  $('rings').innerHTML = '<i></i>'.repeat(10);
-}
-decorate();
 
 // Document state and undo.
 let toastTimer;
@@ -236,12 +192,6 @@ function refresh() {
   layoutNumbers();
   syncScroll();
   updateGoal();
-  if ($('pages').dataset.active !== String(active)) {
-    $('pages').dataset.active = active;
-    showTabs();
-  }
-  const tab = $('pages').querySelector('[aria-pressed=true]');
-  tab.setAttribute('aria-label', tab.title = `${active+1}. ${filename.textContent}`);
 }
 function updatePosition() {
   const index = editor.selectionDirection === 'backward' ? editor.selectionStart : editor.selectionEnd;
@@ -358,13 +308,15 @@ editor.addEventListener('beforeinput', event => {
   }
 });
 editor.addEventListener('input', event => {
+  const previous = stats.words;
   const type = event.inputType;
   record(['insertText','deleteContentBackward','insertCompositionText'].includes(type) ? type : null);
+  game?.write(stats.words - previous);
   if (!event.isComposing && type !== 'insertFromPaste') reactToTyping(event.data);
 });
 $('undo').onclick = () => restore(-1);
 $('redo').onclick = () => restore(1);
-$('counts').onclick = $('btnStats').onclick = showStats;
+$('counts').onclick = showStats;
 
 // A quiet chime, a little stardust and a cat who keeps up with the keyboard.
 let audio;
@@ -414,18 +366,11 @@ function burst(x,y,heart=false) {
     animation.onfinish = () => particle.remove();
   }
 }
-let sleepTimer, pixelPaw = false;
+let sleepTimer;
 function wakeCat() {
   clearTimeout(sleepTimer);
   $('cat').classList.add('awake');
-  if (prefs.appearance === 'pixel') {
-    pixelPaw = !pixelPaw;
-    drawPixelCat(true, pixelPaw, pixelPaw);
-  }
-  sleepTimer = setTimeout(() => {
-    $('cat').classList.remove('awake');
-    if (prefs.appearance === 'pixel') drawPixelCat();
-  }, 1800);
+  sleepTimer = setTimeout(() => $('cat').classList.remove('awake'),1800);
 }
 $('cat').onclick = () => {
   if (!prefs.still) wakeCat();
@@ -448,7 +393,7 @@ function reactToTyping(data) {
 // Appearance and dialogs.
 const scenes = ['day','dusk','night'];
 const root = document.documentElement;
-let pixelArtReady = false;
+
 const skyMenu = $('skyMenu');
 function toggleMenu(show) {
   skyMenu.hidden = !show;
@@ -463,7 +408,7 @@ function setScene(scene) {
     if (active) $('sceneLabel').textContent = option.textContent;
   }
   $('sceneIcon').setAttribute('href', '#art-'+scene);
-  if (root.dataset.look === 'pixel') paintPixelSky(scene);
+  game?.update();
   toggleMenu(false);
 }
 $('btnTheme').onclick = () => toggleMenu(skyMenu.hidden);
@@ -477,20 +422,8 @@ function cycleScene() {
   setScene(scenes[(scenes.indexOf(prefs.sky)+1)%scenes.length]);
   storePrefs();
 }
-function applyAppearance() {
-  if (root.dataset.look === prefs.appearance) return;
-  if (prefs.appearance === 'pixel') {
-    if (!pixelArtReady) {
-      initPixelArt();
-      pixelArtReady = true;
-    }
-    paintPixelSky(prefs.sky);
-    drawPixelCat($('cat').classList.contains('awake'), pixelPaw, pixelPaw);
-  }
-  root.dataset.look = prefs.appearance;
-}
 function applyPrefs() {
-  applyAppearance();
+  game?.update();
   document.body.classList.toggle('still',prefs.still);
   $('sheet').classList.toggle('numbered',prefs.linenos);
   $('shell').classList.toggle('plain',!prefs.ruled);
@@ -710,7 +643,7 @@ $('usePrompt').onclick = () => {
 // The palette and keyboard bindings share a command list.
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 const shortcut = key => isMac ? key.replace('Ctrl','⌘') : key;
-$('shortcut').textContent = shortcut('Ctrl K');
+$('inspire').onclick=promptStory;
 const commands = [
   ['Story spark',promptStory,'Ctrl+Shift+P','insert a story starter random prompt'],
   ['Grow a word garden', $('goal').onclick,'','word goal target'],
@@ -720,7 +653,7 @@ const commands = [
   ['Writing stats',showStats,'Ctrl+Shift+S','statistics word count'],
   ['Toggle focus mode',toggleFocus,'F11','zen'],
   ['Change sky',cycleScene,'Ctrl+Shift+T','theme daylight sunset moonlight light dark'],
-  ['Settings', $('settings').onclick,'','font line numbers appearance illustrated pixel classic'],
+  ['Settings', $('settings').onclick,'','font line numbers spell check cat motion'],
   ['Read aloud / stop',speak,'','speech'],
   ['Convert to UPPERCASE',transform(text => text.toUpperCase())],
   ['Convert to lowercase',transform(text => text.toLowerCase())],
@@ -835,7 +768,7 @@ let resizeFrame;
 window.addEventListener('resize', () => {
   cancelAnimationFrame(resizeFrame);
   resizeFrame = requestAnimationFrame(() => {
-    if (prefs.appearance === 'pixel') drawPixelScenery(prefs.sky);
+
     layoutNumbers();
   });
 });
@@ -863,3 +796,5 @@ async function startNotebook() {
   }
 }
 startNotebook();
+for(const id of ['btnLoad','btnSave','btnClear']) $(id).addEventListener('click',()=>$('notebook').close());
+game = createGame(prefs, {notify, chime, burst});

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-sky="day" data-look="illustrated">
+<html lang="en" data-sky="day">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cloudpad — Living Textarea</title>
+  <title>Cloudpad — Writing Island</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='white' stroke='%23252d48' stroke-width='2' d='M9 26a8 8 0 0 1-1-16 9 9 0 0 1 17 2 7 7 0 0 1-1 14Z'/%3E%3Cpath fill='none' stroke='%23252d48' stroke-width='2' d='M10 15v3m12-3v3m-9 1q3 4 6 0'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -27,115 +27,67 @@
       <g id="art-star"><path d="M13 5Q16 -1 19 5L22 10L28 11Q33 12 29 16L25 21L26 27Q26 32 21 29L16 26L10 29Q5 31 6 26L7 20L3 16Q-1 12 4 11L10 10Z" fill="#fff290"/><path d="M12 15v2m8-2v2"/></g>
       <g id="art-heart"><path fill="#ff6989" d="M16 29Q1 19 2 11C3 3 12 2 16 9C20 2 29 3 30 11Q31 19 16 29Z"/><path stroke="#fff" d="M7 12q0 -3 3 -3"/></g>
       <g id="art-leaf"><path d="M16 30Q16 21 11 15"/><path fill="#73db89" d="M14 20Q2 22 2 9Q16 7 14 20ZM16 19Q12 3 30 3Q31 19 16 19Z"/></g>
-    </defs>
-  </svg>
-  <svg id="landscape" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <linearGradient id="skyPaint" x2="0" y2="1"><stop stop-color="var(--sky)"/><stop offset=".63" stop-color="var(--horizon)"/></linearGradient>
-      <linearGradient id="cloudPaint" x2="0" y2="1"><stop offset=".65" stop-color="#fffef4"/><stop offset="1" stop-color="#dff5ff"/></linearGradient>
-      <linearGradient id="hillPaint" x2="0" y2="1"><stop stop-color="#e1ef86"/><stop offset="1" stop-color="#93ce6f"/></linearGradient>
-      <g id="puff">
-        <path fill="url(#cloudPaint)" d="M0 94Q1 75 29 77Q35 48 69 55C73 12 127 4 148 34C185 -24 269 0 270 57Q312 44 322 78Q354 77 363 95Q289 102 201 99Q78 105 0 94"/>
-        <path d="M21 96q28 -2 39 -11q27 12 61 -2q22 9 44 6q58 8 88 -10q14 11 43 7l39 10q-140 15 -314 0" fill="#c4e7fc" opacity=".55"/>
-        <path d="M24 110h81m12 0h15m117 -2h97" stroke="#fff" stroke-width="5" opacity=".7"/>
-      </g>
-      <g id="bird" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M0 0Q11 -2 15 9Q18 -2 30 -3"/></g>
-      <path id="shine" d="M0 -13Q1 -2 9 0Q1 1 0 13Q-1 1 -9 0Q-1 -2 0 -13" fill="#fff"/>
-      <g id="pine">
-        <path d="M-3 -40L3 -40L4 3H-4Z" fill="#567a5c"/>
-        <path d="M0 -114Q3 -117 7 -102L19 -71L12 -73L27 -42L18 -44L34 -17Q27 -11 0 -11Q-27 -11 -34 -17L-18 -44L-27 -42L-12 -73L-19 -71L-7 -102Q-3 -117 0 -114" fill="currentColor"/>
-        <path d="M0 -114L-6 -75L6 -81L-10 -45L3 -49L-10 -17L18 -25L21 -17L0 -11Q-27 -11 -34 -17L-18 -44L-27 -42L-12 -73L-19 -71L-7 -102Z" fill="#dbfda0" opacity=".32"/>
-      </g>
-      <g id="bush">
-        <path d="M0 80Q-5 25 33 32Q39 0 66 8Q90 -12 108 22Q146 14 150 56Q175 47 190 82Z" fill="currentColor"/>
-        <path d="M24 56l10 -5m28 -20l-5 6m39 -12l6 8m16 20l9 -3m-70 9l8 3" fill="none" stroke="#dcff9d" stroke-width="6" opacity=".48"/>
-      </g>
+      <g id="art-xp" stroke-width="2.3"><path d="M16 5Q20 -1 24 6L28 12L35 13Q41 14 36 20L31 26L32 33Q32 39 26 36L20 33L12 37Q6 39 7 32L8 25L3 19Q-1 13 6 13L13 12Z" fill="#ffb121"/><path d="M18 7Q20 4 22 8L26 15L34 16L28 22L29 32L20 28L11 32L12 23L6 16L15 15Z" stroke="none" fill="#ffe654"/><path stroke="white" d="M10 17l5-1 3-6"/></g>
+      <g id="art-coin"><circle cx="20" cy="20" r="17.8" fill="#ffac18" stroke-width="2.4"/><circle cx="19" cy="18.5" r="14.9" fill="#ffda38" stroke="none"/><circle cx="19" cy="19" r="11.5" stroke="#e98a0a"/><path d="M19 11L24 19L19 27L14 19Z" fill="#fffa94" stroke="#f0aa1d"/><path stroke="white" d="M7 14Q9 9 14 7m-8 12v1"/></g>
+      <g id="art-book" stroke-width="2.2"><rect x="5" y="3" width="22" height="26" rx="4" fill="#50aaa0"/><path d="M10 4V22M27 22H9Q4 23 6 27Q7 29 10 29H27V22" fill="#fff7de"/><path d="M14 9h8m-8 4h6" stroke="white"/><path d="M19 24v7l3-2 2 2v-7" fill="#ff936b" stroke-width="1.7"/></g>
       <g id="daisy">
         <path fill="currentColor" d="M0 -4C-14 -25 14 -25 0 -4C12 -29 30 -8 3 -2C34 -6 21 18 4 1C27 20 1 28 1 4C-4 30 -24 15 -3 2C-26 16 -30 -13 -3 -2C-29 -14 -7 -28 0 -4"/>
         <circle r="5.6" fill="#ffb938"/>
       </g>
     </defs>
-    <path fill="url(#skyPaint)" d="M0 0H1440V900H0Z"/>
-    <g class="clouds">
-      <use href="#puff" transform="translate(363 46) scale(.43)" opacity=".66"/>
-      <use href="#puff" transform="translate(829 15) scale(.33)" opacity=".53"/>
-      <use href="#puff" transform="translate(1200 154) scale(1.05)"/>
-      <use href="#puff" transform="translate(-53 140) scale(.62)"/>
-      <g id="rainbow" fill="none" stroke-width="15">
-        <path d="M66 409A258 258 0 0 1 582 409" stroke="#ff918b"/>
-        <path d="M80 409A244 244 0 0 1 568 409" stroke="#ffba79"/>
-        <path d="M94 409A230 230 0 0 1 554 409" stroke="#ffeb87"/>
-        <path d="M108 409A216 216 0 0 1 540 409" stroke="#86dfa7"/>
-        <path d="M122 409A202 202 0 0 1 526 409" stroke="#7bcdfb"/>
-        <path d="M136 409A188 188 0 0 1 512 409" stroke="#c6a9f6"/>
-      </g>
-      <use href="#puff" transform="translate(-182 282) scale(1.53)"/>
-      <use href="#puff" transform="translate(1256 391) scale(.7)"/>
-      <use href="#puff" transform="translate(-91 434) scale(1.34)"/>
-      <use href="#puff" transform="translate(1093 455) scale(1.37)"/>
-    </g>
-    <g opacity=".8">
-      <use href="#bird" transform="translate(1250 339) rotate(-8)"/><use href="#bird" transform="translate(1310 312) scale(.76) rotate(12)"/><use href="#bird" transform="translate(1351 352) scale(.59)"/>
-      <use href="#bird" transform="translate(150 467) scale(.6)"/><use href="#bird" transform="translate(102 450) scale(.8) rotate(9)"/>
-    </g>
-    <g id="lights"><use href="#shine" x="94" y="261"/><use href="#shine" x="287" y="104"/><use href="#shine" x="614" y="125"/><use href="#shine" x="761" y="60"/><use href="#shine" x="1210" y="136"/><use href="#shine" x="1328" y="392"/><use href="#shine" x="1390" y="280"/><use href="#shine" x="34" y="498"/></g>
-    <g id="meadow">
-      <path fill="#a3cedf" d="M0 558L83 493Q94 484 104 496L183 559L301 481L599 590H1100L1251 520L1311 562L1402 480Q1412 470 1440 504V900H0"/>
-      <path fill="#f3fcff" d="M53 516L83 493Q94 484 104 496L130 517L107 512L99 522L83 509ZM1360 518L1402 480Q1412 470 1440 504V516L1413 504L1408 519L1390 507Z"/>
-      <path fill="#84bdc7" d="M0 554L43 538L112 575L212 499L374 600H1045L1215 487L1340 577L1440 536V900H0Z"/>
-      <path fill="#80c8a9" d="M0 545Q175 578 319 632L1065 640Q1319 523 1440 563V900H0"/>
-      <path fill="#ade282" d="M0 652Q124 567 345 569L1169 638Q1364 574 1440 600V900H0"/>
-      <g color="#4aab84"><use href="#pine" transform="translate(159 631) scale(.66)"/><use href="#pine" transform="translate(191 628) scale(.92)"/><use href="#pine" transform="translate(220 631) scale(.59)"/><use href="#pine" transform="translate(1382 610) scale(.78)"/><use href="#pine" transform="translate(1415 604) scale(1.12)"/></g>
-      <path fill="#91cf6e" d="M0 590Q130 601 371 719L1000 675Q1333 692 1440 570V900H0Z"/>
-      <g id="cottage" transform="translate(1220 529)">
-        <g fill="#fffdf5" opacity=".85" class="smoke"><ellipse cx="99" cy="-7" rx="8" ry="6"/><ellipse cx="107" cy="-25" rx="13" ry="9"/><ellipse cx="127" cy="-46" rx="19" ry="11"/></g>
-        <g stroke="#6e5247" stroke-width="3">
-          <path fill="#e89566" d="M90 42V7H108V42"/><rect x="87" y="6" width="24" height="8" rx="2" fill="#c75c47"/>
-          <path d="M15 68L51 22H101L134 65V112H15Z" fill="#ffd78b"/><path d="M15 68L51 22L86 68V112H15Z" fill="#fff3c9"/>
-          <path d="M51 19H106L144 71H86Z" fill="#fa7453"/><path d="M6 69L48 16Q51 13 55 17L96 69L89 75L51 29L13 75Z" fill="#ffab61"/>
-          <path d="M35 111V87C35 67 62 67 62 87V111" fill="#b76c4b"/><circle cx="51" cy="55" r="8" fill="#97deed"/>
-          <path d="M101 80H121V99H101Z" fill="#fffbc1"/><path d="M111 80V98M101 89H120"/>
-        </g><path d="M75 26H102L122 54M69 32L83 51" fill="none" stroke="#ffab74" stroke-width="4"/>
-        <use href="#bush" transform="translate(96 86) scale(.42)" color="#54b472"/>
-      </g>
-      <path d="M0 735Q213 623 455 692Q886 799 1110 695Q1329 592 1440 645V900H0Z" fill="url(#hillPaint)"/>
-      <path fill="#fff1b1" d="M1257 636C1250 675 1418 655 1259 724S1081 813 1085 900H874C993 769 1079 761 1215 716S1245 674 1268 635Z"/>
-      <path d="M0 663Q139 673 397 775Q674 879 1440 729V900H0Z" fill="#87c962"/>
-      <g color="#308b71"><use href="#pine" transform="translate(31 718) scale(1.76)"/><use href="#pine" transform="translate(91 733) scale(1.37)"/><use href="#pine" transform="translate(151 754) scale(1.02)"/><use href="#pine" transform="translate(1432 717) scale(1.25)"/></g>
-      <path d="M0 727Q492 874 855 825T1440 694V900H0Z" fill="#afe16d"/>
-      <path d="M0 752Q454 901 863 857T1440 748V900H0Z" fill="#8ac85a"/>
-      <g color="#51b769"><use href="#bush" transform="translate(-33 695) scale(1.7)"/><use href="#bush" transform="translate(126 770) scale(1.25)"/><use href="#bush" transform="translate(1210 740) scale(1.42)"/><use href="#bush" transform="translate(1300 662) scale(2.1)"/></g>
-      <g color="#268e68"><use href="#bush" transform="translate(-47 766) scale(2.2)"/><use href="#bush" transform="translate(224 835) scale(1.5)"/><use href="#bush" transform="translate(1078 830) scale(1.4)"/><use href="#bush" transform="translate(1221 770) scale(2)"/></g>
-      <g id="wildflowers"></g>
-    </g>
   </svg>
-  <canvas id="pixelLandscape" class="pixel-art" aria-hidden="true"></canvas>
-  <div id="pixelSkyDetails" class="pixel-art" aria-hidden="true"><canvas id="pixelBalloon"></canvas></div>
+  <div id="sky" aria-hidden="true">
+    <svg viewBox="0 0 1440 210" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="cloudPaint" x2="0" y2="1"><stop offset=".45" stop-color="#fffefa"/><stop offset=".92" stop-color="#ecfbff"/><stop offset="1" stop-color="#c6edff"/></linearGradient>
+        <g id="puff"><path fill="url(#cloudPaint)" d="M0 94Q1 75 29 77Q35 48 69 55C73 12 127 4 148 34C185 -24 269 0 270 57Q312 44 322 78Q354 77 363 95Q289 102 201 99Q78 105 0 94"/><path d="M24 110h81m12 0h15m117 -2h97" stroke="#fff" stroke-width="5" opacity=".7"/></g>
+        <g id="bird" fill="none" stroke="#41799d" stroke-width="3.5"><path d="M0 0Q11 -2 15 9Q18 -2 30 -3"/></g>
+      </defs>
+      <g class="clouds"><use href="#puff" transform="translate(-138,44)scale(1.34)"/><use href="#puff" transform="translate(322,57)scale(.44)"/><use href="#puff" transform="translate(1078,84)scale(.7)"/><use href="#puff" transform="translate(1240,34)scale(1.45)"/></g>
+      <g fill="#89d8ee"><path d="M0 211V160Q30 151 57 178Q126 125 174 181Q221 162 288 206L472 190L600 211M1020 211L1156 185Q1188 169 1212 184Q1296 94 1370 175L1440 139V211"/></g>
+      <path fill="#61c6d9" d="M0 211V188Q84 134 159 203L347 211M1166 211Q1230 177 1314 199Q1367 161 1440 179V211"/>
+      <g id="birds"><use href="#bird" transform="translate(239 115)rotate(-9)"/><use href="#bird" transform="translate(288 136)scale(.63)"/><use href="#bird" transform="translate(1164 79)scale(.72)rotate(10)"/></g>
+    </svg>
+  </div>
+  <canvas id="world" aria-label="3D island. Drag to rotate and double click to reset."></canvas>
   <header>
-    <h1 class="brand" aria-label="Cloudpad">
-      <svg id="logo" class="illustrated-art" viewBox="0 0 70 50" aria-hidden="true"><use href="#art-logo"/></svg><span class="illustrated-art">Cloudpad</span>
-      <canvas id="pixelLogo" class="pixel-art" aria-hidden="true"></canvas><canvas id="pixelWordmark" class="pixel-art" aria-hidden="true"></canvas>
-    </h1>
+    <h1 class="brand"><svg id="logo" viewBox="0 0 70 50" aria-hidden="true"><use href="#art-logo"/></svg>Cloudpad</h1>
+    <div id="metrics" class="row">
+      <button id="level" class="counter" title="Island progress"><svg class="icon" viewBox="0 0 40 40"><use href="#art-xp"/></svg><span id="lvl">Lv. 1</span><span id="xpBar"><span id="xpText">0 / 50 XP</span></span></button>
+      <button id="balance" class="counter" title="Spend coins in the island shop"><svg class="icon" viewBox="0 0 40 40"><use href="#art-coin"/></svg><span id="coins">0</span></button>
+    </div>
     <div class="tools">
       <button class="key square" id="sound" aria-label="Typing sounds" aria-pressed="false"></button>
       <button class="key" id="btnTheme" aria-label="Change sky" aria-expanded="false" aria-controls="skyMenu">
-        <svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use id="sceneIcon" href="#art-day"/></svg><canvas id="pixelSceneIcon" class="icon pixel-art" aria-hidden="true"></canvas><span id="sceneLabel">Daylight</span>
+        <svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use id="sceneIcon" href="#art-day"/></svg><span id="sceneLabel">Daylight</span>
         <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div id="skyMenu" class="menu" hidden>
-        <button data-scene="day"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-day"/></svg><canvas class="icon pixel-art" data-pixel-sprite="day" aria-hidden="true"></canvas>Daylight</button>
-        <button data-scene="dusk"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-dusk"/></svg><canvas class="icon pixel-art" data-pixel-sprite="dusk" aria-hidden="true"></canvas>Sunset</button>
-        <button data-scene="night"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-night"/></svg><canvas class="icon pixel-art" data-pixel-sprite="night" aria-hidden="true"></canvas>Moonlight</button>
+        <button data-scene="day"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-day"/></svg>Daylight</button>
+        <button data-scene="dusk"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-dusk"/></svg>Sunset</button>
+        <button data-scene="night"><svg class="icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-night"/></svg>Moonlight</button>
       </div>
       <button id="settings" class="key square" aria-label="Settings" title="Settings">
         <svg viewBox="0 0 24 24"><path d="M9.6 2h4.8l.6 2.6 1.9 1.1 2.6-.7 2.3 4-1.9 1.9v2.2l1.9 1.9-2.3 4-2.6-.7-1.9 1.1-.6 2.6H9.6L9 19.4l-1.9-1.1-2.6.7-2.3-4 1.9-1.9v-2.2L2.2 9l2.3-4 2.6.7L9 4.6Z"/><circle cx="12" cy="12" r="3.3"/></svg>
       </button>
     </div>
   </header>
+  <nav id="activities" aria-label="Island activities">
+    <button id="quests"><span class="tile"><svg viewBox="0 0 52 52">
+      <g transform="rotate(8 26 26)"><rect x="10" y="7" width="32" height="41" rx="5" fill="#da8651"/><rect x="14" y="11" width="24" height="32" rx="2" fill="#fff8df"/><path fill="#ffc844" d="M18 13V8H22A4 4 0 0 1 30 8H34V13Z"/><path d="M19 22l2 2 4-5m-6 13l2 2 4-5" stroke="#36a568" stroke-width="3"/><path d="M29 22h5m-5 10h5"/></g>
+    </svg><i id="badge" aria-hidden="true">!</i></span>Quests</button>
+    <button id="shop"><span class="tile"><svg viewBox="0 0 52 52"><path fill="#ffc565" d="M7 18H45V45H7Z"/><path fill="#75cdef" d="M12 27H24V44H12ZM29 27H40V37H29Z"/><path fill="#ff654a" d="M4 16L11 6H41L48 16V19Q45 27 37 21Q34 26 26 21Q21 26 15 21Q5 26 4 19Z"/><path d="M16 7L13 16V21Q20 25 25 21V7M33 7L37 16V21Q42 24 47 20V16L40 7" fill="#fff7df" stroke="none"/><path d="M5 16H47M13 16V21M25 16V21M37 16V21M4 45H48"/></svg></span>Shop</button>
+    <button id="fish"><span class="tile"><svg viewBox="0 0 52 52"><path d="M13 32Q8 23 3 24Q4 35 9 37L5 46Q13 47 19 40Z" fill="#ffad3b"/><path d="M19 29L15 17Q21 12 29 16M28 34L34 41Q38 38 38 33" fill="#ffa341"/><path fill="#54b8f5" d="M13 32Q23 3 42 13Q57 34 19 40Z"/><path d="M17 36Q39 29 42 15Q53 32 19 39" stroke="none" fill="#dcf9ff"/><path d="M29 17Q26 26 39 32"/><circle cx="38" cy="20" r="2" fill="currentColor"/><path d="M28 29Q15 27 19 34Q25 37 28 29" fill="#ffba43"/><circle cx="44" cy="5" r="3" fill="#87ecff"/></svg></span>Fish</button>
+  </nav>
+  <nav id="camera" aria-label="View controls">
+    <button id="closer" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+    <button id="farther" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+    <button id="resetView" title="Reset camera" aria-label="Reset camera"><svg viewBox="0 0 24 24"><path d="M3 9A9 9 0 1 1 4 17M3 3v6h6"/></svg></button>
+  </nav>
   <main inert>
     <div class="workspace">
       <button id="cat" aria-label="Pet the cat" title="Pet Mochi">
-        <svg id="kitten" class="illustrated-art" aria-hidden="true" viewBox="0 0 198 88" stroke-width="3.3">
+        <svg id="kitten" aria-hidden="true" viewBox="0 0 198 88" stroke-width="3.3">
           <g id="tail"><path d="M133 63Q188 77 179 28" stroke-width="22"/><path d="M133 63Q188 77 179 28" stroke-width="15" stroke="#ffa958"/><path d="M176 36l11-2m-15 16 11 4" stroke="#dd6734" stroke-width="5" stroke-linecap="butt"/><path d="M179 28l.5 4" stroke="#fff9e6" stroke-width="15"/></g>
           <path fill="#ffa958" d="M55 71C44 11 139 1 158 57Q164 73 148 73Z"/>
           <path d="M101 25l2 10m12 -9 1 11m12 -8 2 9" stroke="#de713c" stroke-width="6"/>
@@ -151,16 +103,14 @@
             <path d="M27 50h6m43 0h6" stroke="#ff8984" stroke-width="6"/>
           </g>
           <g fill="#fff8e4"><g id="paw"><rect x="20" y="61" rx="11" width="29" height="23"/><path d="M30 78v5m8-5v5" stroke-width="2"/></g><use href="#paw" x="43"/></g>
-        </svg><span id="sleep" class="illustrated-art" aria-hidden="true">z <b>z</b> <strong>Z</strong></span>
-        <canvas id="pixelKitten" class="pixel-art" aria-hidden="true"></canvas><canvas id="pixelSleep" class="pixel-art" aria-hidden="true"></canvas>
+        </svg><span id="sleep" aria-hidden="true">z <b>z</b> <strong>Z</strong></span>
+
       </button>
       <div id="book">
-        <nav id="pages" aria-label="Notebook pages"></nav>
-        <div id="rings" aria-hidden="true"></div>
         <section id="shell" class="window" aria-label="Text editor">
           <div class="window-bar">
             <div class="title">
-              <svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-file"/></svg><canvas class="icon pixel-art" data-pixel-sprite="file" aria-hidden="true"></canvas>
+              <button id="pages" title="Notebook pages" aria-label="Notebook pages"><svg class="icon" viewBox="0 0 32 32"><use href="#art-book"/></svg></button>
               <button id="changeTitle" title="Rename document"><span id="fileName">Untitled</span><svg viewBox="0 0 24 24"><path d="m3 21 5-1 13-13a3 3 0 0 0-4-4L4 16ZM14 6l4 4"/></svg></button>
               <input id="titleInput" aria-label="Document name" maxlength="100" hidden>
             </div>
@@ -169,6 +119,7 @@
               <button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M21 8H10a6 6 0 0 0 0 12M15 2l6 6-6 6"/></svg></button>
               <span class="separator"></span>
               <button id="copy" title="Copy text" aria-label="Copy text"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg></button>
+              <button id="btnCmd" title="More tools (Ctrl+K)" aria-label="More tools"><svg viewBox="0 0 24 24" fill="currentColor"><path stroke-width="4" d="M4 12h.01m8 0h.01m8 0h.01"/></svg></button>
               <button id="btnFocus" title="Focus mode (F11)" aria-label="Focus mode"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></svg></button>
             </div>
           </div>
@@ -177,29 +128,29 @@
             <div id="numbers" aria-hidden="true"></div>
             <div id="highlights" class="writing" aria-hidden="true"></div>
             <div id="mirror" class="writing" aria-hidden="true"></div>
-            <textarea id="textarea" class="writing" aria-label="Document text" placeholder="Start writing..." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+            <textarea id="textarea" class="writing" aria-label="Document text" placeholder="Start writing to earn XP and coins..." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
           </div>
           <div class="status">
-            <button id="counts" title="View writing statistics"><span><b id="wordCount">0</b> <span id="wordUnit">words</span></span><i></i><span><b id="charCount">0</b> <span id="charUnit">characters</span></span><i></i><span id="lineCol">Ln 1, Col 1</span></button>
+            <button id="counts" title="View writing statistics"><span><b id="wordCount">0</b> <span id="wordUnit">words</span></span><i></i><span><b id="charCount">0</b> <span id="charUnit">characters</span></span><span id="lineCol" hidden>Ln 1, Col 1</span></button>
             <button id="goal" title="Set a word goal"><svg class="icon" viewBox="0 0 32 32"><use href="#art-leaf"/></svg><span id="progress">Set goal</span></button>
             <span class="row"><svg id="checkmark" viewBox="0 0 24 24"><path d="M6 20a5 5 0 0 1-1-10 7 7 0 0 1 14 0 5 5 0 0 1-1 10Z"/><path d="m9 13 2 2 4-4"/></svg><span id="recordingStatus" class="pending">Loading…</span></span>
+            <button class="key primary" id="inspire"><svg class="icon" viewBox="0 0 32 32"><use href="#art-wand"/></svg>Inspire me</button>
           </div>
         </section>
       </div>
-      <nav class="actions" aria-label="Document actions">
-        <button class="key primary" id="btnSave" title="Save to file (Ctrl+S)"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-save"/></svg><canvas class="icon pixel-art" data-pixel-sprite="save" aria-hidden="true"></canvas>Save</button>
-        <button class="key" id="btnLoad" title="Open file (Ctrl+O)"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-folder"/></svg><canvas class="icon pixel-art" data-pixel-sprite="folder" aria-hidden="true"></canvas>Open</button>
-        <button class="key" id="btnClear" title="Clear document (Ctrl+Shift+X)"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-trash"/></svg><canvas class="icon pixel-art" data-pixel-sprite="trash" aria-hidden="true"></canvas>Clear</button>
-        <button class="key" id="btnStats" title="Writing statistics (Ctrl+Shift+S)"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-stats"/></svg><canvas class="icon pixel-art" data-pixel-sprite="stats" aria-hidden="true"></canvas>Stats</button>
-        <button class="key" id="btnCmd" title="Magic commands (Ctrl+K)"><svg class="icon illustrated-art" viewBox="0 0 32 32" aria-hidden="true"><use href="#art-wand"/></svg><canvas class="icon pixel-art" data-pixel-sprite="wand" aria-hidden="true"></canvas>Magic <kbd id="shortcut">Ctrl K</kbd></button>
-      </nav>
+
     </div>
   </main>
+  <dialog id="adventure" aria-labelledby="activityTitle">
+    <div class="dialogTitle row"><h2 id="activityTitle"></h2></div>
+    <div id="activity" class="panel"></div>
+  </dialog>
   <dialog id="notebook" aria-labelledby="pageTitle">
     <div class="dialogTitle row"><h2 id="pageTitle">Notebook pages</h2></div>
     <div class="panel">
       <div id="pageList"></div>
       <button class="key primary" id="newPage">+ New page</button>
+      <div class="buttons"><button class="key" id="btnSave">Download</button><button class="key" id="btnLoad">Open file</button><button class="key" id="btnClear">Clear</button></div>
     </div>
   </dialog>
   <dialog id="goalBox" aria-labelledby="goalTitle">
@@ -222,12 +173,12 @@
   <dialog id="prefs" aria-labelledby="prefsTitle">
     <div class="dialogTitle row"><h2 id="prefsTitle">Settings</h2></div>
     <div class="panel">
-      <label class="option">Appearance<select id="appearance"><option value="illustrated">Illustrated notebook</option><option value="pixel">Pixel classic</option></select></label>
+
       <label class="option">Typeface<select id="typeface"><option value="mono">DM Mono</option><option value="round">Nunito</option><option value="serif">Georgia</option></select></label>
       <label class="option">Text size<select id="fontSize"><option value="0">Default</option><option>16</option><option>18</option><option>20</option><option>24</option></select></label>
       <label class="option">Ruled paper<input type="checkbox" id="ruled"></label>
-      <label class="option">Line numbers<input type="checkbox" id="linenos" checked></label>
-      <label class="option">Syntax highlighting<input type="checkbox" id="highlight" checked></label>
+      <label class="option">Line numbers<input type="checkbox" id="linenos" ></label>
+      <label class="option">Syntax highlighting<input type="checkbox" id="highlight" ></label>
       <label class="option">Spell check<input type="checkbox" id="spell"></label>
       <label class="option">Typing sparkles<input type="checkbox" id="sparkles"></label>
       <label class="option">Cat companion<input type="checkbox" id="companion"></label>
