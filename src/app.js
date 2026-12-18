@@ -1,3 +1,9 @@
+import "@fontsource/dm-mono/latin-400.css";
+import "@fontsource/fredoka/latin-700.css";
+import "@fontsource/nunito/latin-400.css";
+import "@fontsource/nunito/latin-700.css";
+import "@fontsource/nunito/latin-800.css";
+import "@fontsource/nunito/latin-900.css";
 import "./styles.css";
 import "./pixel-theme.css";
 import { initPixelArt, paintPixelSky, drawPixelScenery, drawPixelCat } from "./pixel-art.js";
@@ -857,9 +863,10 @@ async function startNotebook() {
   updateSaveStatus();
   refresh();
   editor.closest('main').inert = false;
-  document.fonts.ready.then(layoutNumbers);
   if (matchMedia('(pointer:fine)').matches && document.activeElement === document.body) {
     editor.focus({ preventScroll: true });
   }
 }
+// Re-measure wrapped lines when a bundled font finishes loading, including after a typeface change.
+document.fonts.addEventListener('loadingdone', layoutNumbers);
 startNotebook();
