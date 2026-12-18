@@ -1,5 +1,7 @@
 const $ = id => document.getElementById(id);
 const editor = $('textarea');
+const filename = $('fileName');
+const draftKey = 'cloudpad-draft';
 const prefs = {
   sky: 'day', typeface: 'mono', fontSize: '0', ruled: true, linenos: true, highlight: true, spell: false,
   sound: false, sparkles: true, companion: true, still: matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -9,9 +11,18 @@ try {
   // Older settings saved the disabled default even when only the sky changed.
   if (!saved.version) delete saved.linenos;
   Object.assign(prefs, saved);
-  editor.value = localStorage.getItem('living-textarea-content') || '';
-  $('fileName').textContent = localStorage.getItem('cloudpad-name') || 'Untitled';
-} catch { /* Storage is optional. */ }
+} catch { /* Settings are optional. */ }
+
+let draftSaved = true;
+try {
+  const stored = localStorage.getItem(draftKey);
+  // Only fall back for an unmigrated draft. A saved empty string is intentional.
+  const draft = stored === null
+    ? { text: localStorage.getItem('living-textarea-content'), name: localStorage.getItem('cloudpad-name') }
+    : JSON.parse(stored);
+  editor.value = draft?.text ?? '';
+  filename.textContent = draft?.name || 'Untitled';
+} catch { draftSaved = false; }
 
 // Small sprites share a palette. Each character paints one pixel.
 const palette = {
@@ -352,8 +363,7 @@ for (const [x,y,s] of [[5,17,14],[26,12,17],[48,7,11],[71,10,14],[90,36,16],[96,
   $('skyDetails').append(star);
 }
 
-// Document state and undo. Keep the old storage key so existing drafts survive.
-const filename = $('fileName');
+// Document state and undo.
 let toastTimer;
 function notify(message) {
   clearTimeout(toastTimer);
@@ -362,16 +372,10 @@ function notify(message) {
   toastTimer = setTimeout(() => $('toast').hidden = true, 2400);
 }
 function storeDocument() {
-  const status = $('recordingStatus');
   try {
-    localStorage.setItem('living-textarea-content',editor.value);
-    localStorage.setItem('cloudpad-name',filename.textContent);
-    status.textContent = 'Saved locally';
-    status.classList.remove('error');
-  } catch {
-    status.textContent = 'Not saved';
-    status.classList.add('error');
-  }
+    localStorage.setItem(draftKey, JSON.stringify({ text: editor.value, name: filename.textContent }));
+    draftSaved = true;
+  } catch { draftSaved = false; }
 }
 function storePrefs() {
   try { localStorage.setItem('cloudpad-prefs', JSON.stringify({ ...prefs, version: 2 })) }
@@ -408,6 +412,7 @@ function record(type) {
   }
   lastEditTime = now;
   lastEditType = type;
+  storeDocument();
   refresh();
 }
 function restore(step) {
@@ -421,6 +426,7 @@ function restore(step) {
   editor.focus();
   editor.setSelectionRange(entry.start, entry.end);
   editor.scrollTop = entry.scroll;
+  storeDocument();
   refresh();
 }
 function replace(text, start = 0, end = editor.value.length, select = false) {
@@ -451,7 +457,9 @@ function refresh() {
   paintSyntax();
   layoutNumbers();
   syncScroll();
-  storeDocument();
+  const status = $('recordingStatus');
+  status.textContent = draftSaved ? 'Saved locally' : 'Not saved';
+  status.classList.toggle('error', !draftSaved);
 }
 function updatePosition() {
   const index = editor.selectionDirection === 'backward' ? editor.selectionStart : editor.selectionEnd;
@@ -798,7 +806,17 @@ $('btnClear').onclick = () => {
   $('clearBox').showModal();
 };
 $('cancelClear').onclick = () => $('clearBox').close();
-$('acceptClear').onclick = () => { $('clearBox').close(); replace(''); notify('Page cleared. Undo to restore.') };
+$('acceptClear').onclick = () => {
+  $('clearBox').close();
+  replace('');
+  if (draftSaved) {
+    // Remove the previous version's copy without ever relying on its absence.
+    try { localStorage.removeItem('living-textarea-content') } catch { /* The new draft still takes precedence. */ }
+    notify('Blank draft saved. Undo to restore.');
+  } else {
+    notify('Cleared here, but the browser couldn’t save it. The old draft may return after refresh.');
+  }
+};
 $('copy').onclick = async () => {
   if (!editor.value) return notify('Nothing to copy yet.');
   const text = editor.value.substring(editor.selectionStart,editor.selectionEnd) || editor.value;
