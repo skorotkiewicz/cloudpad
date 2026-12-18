@@ -60,9 +60,14 @@
 [data-look="island"] #pages {top:6%;gap:5px}
 [data-look="island"] #pages button {height:clamp(30px,5vh,47px)}
 [data-look="island"] #pages .icon {width:22px;height:22px}
-[data-look="island"] .status {height:45px;padding-right:15px;gap:10px;background:var(--status)}
-#inspire {height:32px;gap:5px;border-radius:12px;padding:0 10px 2px;font:700 14px var(--ui)}
-#inspire .icon {width:21px;height:21px}
+[data-look="island"] .status {
+  height:59px;justify-content:flex-start;gap:18px;padding-inline:24px 16px;background:var(--status);
+}
+[data-look="island"] .status #goal {margin-inline-start:0}
+[data-look="island"] .status > .row {margin-inline-start:auto}
+[data-look="island"] :is(#lineCol, #counts i:last-of-type) {display:none}
+#inspire {height:36px;gap:7px;border-radius:13px;padding:0 15px 2px;font:700 16px/1 var(--game)}
+#inspire .icon {width:23px;height:23px}
 [data-look="island"] .actions {margin-top:22px}
 [data-look="island"] .actions .key {height:43px}
 [data-look="island"] .actions .icon {width:22px;height:22px}
@@ -71,6 +76,8 @@
 [data-look="island"] .focused .workspace {width:min(900px,95vw);right:0}
 
 @media (max-width:1000px) {
+  [data-look="island"] .status {gap:10px;padding-inline:17px 12px}
+  #inspire {padding-inline:10px}
   #metrics .counter {height:35px;font-size:16px;gap:6px}
   #metrics .icon {width:34px;height:34px}
   #xpBar {width:84px;font-size:11px}
@@ -88,7 +95,8 @@
   [data-look="island"] #cat {width:97px;right:11%;bottom:calc(100% - 8px)}
   [data-look="island"] .status {padding-inline:13px 9px;gap:4px}
   [data-look="island"] .window-bar {height:43px}
-  #inspire {padding-inline:5px}
+  #inspire {height:32px;padding-inline:5px}
+  #inspire .icon {width:21px;height:21px}
   #inspire span {display:none}
   #xpBar {width:89px}
 }
@@ -103,6 +111,7 @@
   [data-look="island"] .actions {margin-top:12px}
   [data-look="island"] .actions .key {height:37px}
   [data-look="island"] .status {height:39px}
+  #inspire {height:31px}
   [data-look="island"] #pages button {height:32px}
   #activities {gap:8px}
   #activities .tile {width:38px;height:38px}
