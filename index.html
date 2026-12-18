@@ -1,115 +1,100 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-sky="day">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Living Textarea</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloudpad — Living Textarea</title>
+  <link rel="stylesheet" href="styles.css?v=cloudpad1">
+  <script defer src="app.js?v=cloudpad1"></script>
 </head>
 <body>
-  <div class="bg-layer">
-    <div class="grid"></div>
-    <div class="aurora aurora-1"></div>
-    <div class="aurora aurora-2"></div>
-    <div class="aurora aurora-3"></div>
-    <div class="particles" id="particles"></div>
-  </div>
-
-  <div class="app">
-    <header class="header">
-      <h1 class="title">Living Textarea</h1>
-      <p class="subtitle">Type. Watch. Feel. A textarea that breathes.</p>
-    </header>
-
-    <div class="textarea-wrapper">
-      <div class="textarea-shell" id="shell">
-        <div class="corner-accents">
-          <div class="corner tl"></div>
-          <div class="corner tr"></div>
-          <div class="corner bl"></div>
-          <div class="corner br"></div>
-        </div>
-        <div class="line-numbers" id="lineNumbers"></div>
-        <div class="highlights" id="highlights" aria-hidden="true"></div>
-        <textarea
-          id="textarea"
-          placeholder="Start typing... try Ctrl+K for commands, Ctrl+S to save"
-          spellcheck="false"
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="off"
-        ></textarea>
-        <div class="status-bar">
-          <div class="status-left">
-            <div class="status-item" id="recordingStatus">
-              <div class="status-dot"></div>
-              <span>LIVE</span>
-            </div>
-            <div class="status-item">
-              <span class="word-count" id="wordCount">0</span>
-              <span>words</span>
-            </div>
-            <div class="status-item">
-              <span class="char-count" id="charCount">0</span>
-              <span>chars</span>
-            </div>
-          </div>
-          <div class="status-right">
-            <div class="status-item">
-              <span class="encoding" id="encoding">UTF-8</span>
-            </div>
-            <div class="status-item">
-              <span id="lineCol">Ln 1, Col 1</span>
-            </div>
-            <div class="status-item">
-              <span id="indentStyle">Spaces: 2</span>
-            </div>
-          </div>
-        </div>
+  <canvas id="landscape" aria-hidden="true"></canvas>
+  <div id="skyDetails" aria-hidden="true"><canvas id="balloon"></canvas></div>
+  <header>
+    <h1 class="brand" aria-label="Cloudpad"><canvas id="logo"></canvas><canvas id="wordmark"></canvas></h1>
+    <div class="tools">
+      <button class="key square" id="sound" aria-label="Typing sounds" aria-pressed="false"></button>
+      <button class="key" id="btnTheme" aria-label="Change sky" aria-expanded="false" aria-controls="skyMenu">
+        <canvas class="icon" id="sceneIcon"></canvas><span id="sceneLabel">Daylight</span>
+        <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div id="skyMenu" class="menu" hidden>
+        <button data-scene="day"><canvas class="icon" data-art="day"></canvas>Daylight</button>
+        <button data-scene="dusk"><canvas class="icon" data-art="dusk"></canvas>Sunset</button>
+        <button data-scene="night"><canvas class="icon" data-art="night"></canvas>Moonlight</button>
       </div>
+      <button id="settings" class="key square" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24"><path d="M9.6 2h4.8l.6 2.6 1.9 1.1 2.6-.7 2.3 4-1.9 1.9v2.2l1.9 1.9-2.3 4-2.6-.7-1.9 1.1-.6 2.6H9.6L9 19.4l-1.9-1.1-2.6.7-2.3-4 1.9-1.9v-2.2L2.2 9l2.3-4 2.6.7L9 4.6Z"/><circle cx="12" cy="12" r="3.3"/></svg>
+      </button>
     </div>
-
-    <div class="action-bar" id="actionBar">
-      <button class="btn primary" id="btnSave" title="Save (Ctrl+S)">
-        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-        <span>Save</span>
-      </button>
-      <button class="btn" id="btnLoad" title="Load (Ctrl+O)">
-        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-        <span>Load</span>
-      </button>
-      <button class="btn" id="btnClear" title="Clear (Ctrl+Shift+X)">
-        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-        <span>Clear</span>
-      </button>
-      <button class="btn" id="btnStats" title="Stats (Ctrl+Shift+S)">
-        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-        <span>Stats</span>
-      </button>
-      <button class="btn" id="btnTheme" title="Theme (Ctrl+Shift+T)">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-        <span>Theme</span>
-      </button>
-      <button class="btn" id="btnFocus" title="Focus Mode (F11)">
-        <svg viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v3a2 2 0 0 1-2 2H3M3 16h3a2 2 0 0 1 2 2v3"></path></svg>
-        <span>Focus</span>
-      </button>
-      <button class="btn kbd" id="btnCmd" title="Command Palette (Ctrl+K)">⌘K</button>
+  </header>
+  <main>
+    <div class="workspace">
+      <button id="cat" aria-label="Pet the cat" title="Pet Mochi"><canvas id="kitten"></canvas><canvas id="sleep"></canvas></button>
+      <section id="shell" class="window" aria-label="Text editor">
+        <div class="window-bar">
+          <div class="title">
+            <canvas class="icon" data-art="file"></canvas>
+            <button id="changeTitle" title="Rename document"><span id="fileName">Untitled</span><svg viewBox="0 0 24 24"><path d="m3 21 5-1 13-13a3 3 0 0 0-4-4L4 16ZM14 6l4 4"/></svg></button>
+            <input id="titleInput" aria-label="Document name" maxlength="100" hidden>
+          </div>
+          <div class="group">
+            <button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M3 11h11a6 6 0 0 1 0 12" transform="translate(0 -3)"/><path d="m9 2-6 6 6 6"/></svg></button>
+            <button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M21 8H10a6 6 0 0 0 0 12M15 2l6 6-6 6"/></svg></button>
+            <span class="separator"></span>
+            <button id="copy" title="Copy text" aria-label="Copy text"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg></button>
+            <button id="btnFocus" title="Focus mode (F11)" aria-label="Focus mode"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></svg></button>
+          </div>
+        </div>
+        <button id="exitFocus" aria-label="Exit focus" title="Exit focus (Esc)"><svg viewBox="0 0 24 24"><path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/></svg></button>
+        <div class="sheet" id="sheet">
+          <div id="numbers" aria-hidden="true"></div>
+          <div id="mirror" class="writing" aria-hidden="true"></div>
+          <textarea id="textarea" class="writing" aria-label="Document text" placeholder="Start writing..." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+        </div>
+        <div class="status">
+          <button id="counts" title="View writing statistics"><span><b id="wordCount">0</b> <span id="wordUnit">words</span></span><i></i><span><b id="charCount">0</b> <span id="charUnit">characters</span></span><i></i><span id="lineCol">Ln 1, Col 1</span></button>
+          <span class="row" id="recordingStatus">Saved locally</span>
+        </div>
+      </section>
+      <nav class="actions" aria-label="Document actions">
+        <button class="key primary" id="btnSave" title="Save to file (Ctrl+S)"><canvas class="icon" data-art="save"></canvas>Save</button>
+        <button class="key" id="btnLoad" title="Open file (Ctrl+O)"><canvas class="icon" data-art="folder"></canvas>Open</button>
+        <button class="key" id="btnClear" title="Clear document (Ctrl+Shift+X)"><canvas class="icon" data-art="trash"></canvas>Clear</button>
+        <button class="key" id="btnStats" title="Writing statistics (Ctrl+Shift+S)"><canvas class="icon" data-art="stats"></canvas>Stats</button>
+        <button class="key" id="btnCmd" title="Command palette (Ctrl+K)"><canvas class="icon" data-art="wand"></canvas>Commands <kbd id="shortcut">Ctrl K</kbd></button>
+      </nav>
     </div>
-  </div>
-
-  <!-- Command Palette -->
-  <div class="cmd-palette" id="cmdPalette" role="dialog" aria-modal="true" aria-label="Command Palette">
-    <div class="cmd-input-wrapper">
-      <input type="text" class="cmd-input" id="cmdInput" placeholder="Type a command..." autocomplete="off" spellcheck="false">
+  </main>
+  <dialog id="prefs" aria-labelledby="prefsTitle">
+    <div class="dialogTitle row"><h2 id="prefsTitle">Settings</h2></div>
+    <div class="panel">
+      <label class="option">Typeface<select id="typeface"><option value="mono">DM Mono</option><option value="round">Nunito</option><option value="serif">Georgia</option></select></label>
+      <label class="option">Text size<select id="fontSize"><option value="0">Default</option><option>16</option><option>18</option><option>20</option><option>24</option></select></label>
+      <label class="option">Ruled paper<input type="checkbox" id="ruled"></label>
+      <label class="option">Line numbers<input type="checkbox" id="linenos"></label>
+      <label class="option">Spell check<input type="checkbox" id="spell"></label>
+      <label class="option">Typing sparkles<input type="checkbox" id="sparkles"></label>
+      <label class="option">Cat companion<input type="checkbox" id="companion"></label>
+      <label class="option">Reduce motion<input type="checkbox" id="still"></label>
     </div>
-    <div class="cmd-list" id="cmdList"></div>
-  </div>
-
-  <!-- Toasts -->
-  <div class="toast-container" id="toastContainer"></div>
-  <input type="file" id="fileInput" accept=".txt,.md,.js,.ts,.json,.css,.html,.py,.rs,.go" style="display: none;">
+  </dialog>
+  <dialog id="cmdPalette" aria-labelledby="cmdTitle">
+    <div class="dialogTitle row"><h2 id="cmdTitle">Commands</h2></div>
+    <input id="cmdInput" role="combobox" aria-expanded="true" aria-label="Search commands" aria-controls="cmdList" placeholder="Search commands..." autocomplete="off" spellcheck="false" autofocus>
+    <div id="cmdList" role="listbox" aria-label="Available commands"></div>
+  </dialog>
+  <dialog id="stats" aria-labelledby="statsTitle">
+    <div class="dialogTitle row"><h2 id="statsTitle">Writing stats</h2></div>
+    <div class="panel" id="statsList"></div>
+  </dialog>
+  <dialog id="clearBox" aria-labelledby="clearTitle">
+    <div class="dialogTitle row"><h2 id="clearTitle">Clear this document?</h2></div>
+    <div class="panel">Your text will be removed. You can undo this until you leave the page.
+      <div class="row" style="justify-content:flex-end;gap:14px;margin-top:22px"><button class="key" id="cancelClear">Cancel</button><button class="key primary" id="acceptClear">Clear text</button></div>
+    </div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <input type="file" id="fileInput" accept="text/*,.txt,.md,.js,.ts,.json,.css,.html,.py,.rs,.go,.csv" hidden>
 </body>
 </html>
