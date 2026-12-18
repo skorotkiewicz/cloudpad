@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Living Textarea</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --fg: #e8e8f0;
+      --muted: #5a5a7a;
+      --accent: #00ffc8;
+      --accent-dim: #00ffc840;
+      --warn: #ff6b35;
+      --card: #12121f;
+      --border: #2a2a4a;
+      --glow: #00ffc8;
+      --shadow: 0 0 40px #00ffc820;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #fafafa;
+        --fg: #1a1a2e;
+        --muted: #8a8aa0;
+        --accent: #00b894;
+        --accent-dim: #00b89430;
+        --warn: #e85d04;
+        --card: #ffffff;
+        --border: #e0e0f0;
+        --glow: #00b894;
+        --shadow: 0 0 40px #00b89420;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Space Grotesk', sans-serif;
+      overflow: hidden;
+    }
+
+    /* Animated background */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .grid {
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridDrift 20s linear infinite;
+      opacity: 0.15;
+    }
+
+    @keyframes gridDrift {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(60px, 60px); }
+    }
+
+    .aurora {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      filter: blur(120px);
+      animation: auroraFloat 15s ease-in-out infinite;
+      opacity: 0.4;
+    }
+
+    .aurora-1 { background: radial-gradient(circle, var(--accent) 0%, transparent 70%); top: -200px; left: -200px; animation-delay: 0s; }
+    .aurora-2 { background: radial-gradient(circle, #7c3aed 0%, transparent 70%); bottom: -200px; right: -200px; animation-delay: -5s; }
+    .aurora-3 { background: radial-gradient(circle, var(--warn) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%, -50%); animation-delay: -10s; }
+
+    @keyframes auroraFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+      25% { transform: translate(100px, -50px) scale(1.1); opacity: 0.5; }
+      50% { transform: translate(-50px, 100px) scale(0.9); opacity: 0.4; }
+      75% { transform: translate(-100px, 50px) scale(1.05); opacity: 0.35; }
+    }
+
+    .particles {
+      position: absolute;
+      inset: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 50%;
+      opacity: 0;
+      animation: particleRise 8s ease-in-out infinite;
+    }
+
+    @keyframes particleRise {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.6; }
+      100% { transform: translateY(-100vh) scale(1); opacity: 0; }
+    }
+
+    /* Main layout */
+    .app {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      gap: 1.5rem;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      opacity: 0;
+      animation: slideIn 0.8s ease-out 0.1s forwards;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(-30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .title {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--fg) 0%, var(--accent) 50%, var(--fg) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      background-size: 200% 200%;
+      animation: gradientShift 4s ease-in-out infinite;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+      font-weight: 400;
+    }
+
+    /* Textarea container */
+    .textarea-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      opacity: 0;
+      animation: slideIn 0.8s ease-out 0.3s forwards;
+    }
+
+    .textarea-shell {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow), 0 20px 60px #00000060;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .textarea-shell:focus-within {
+      border-color: var(--accent);
+      box-shadow: var(--shadow), 0 0 60px var(--accent-dim), 0 20px 60px #00000060;
+    }
+
+    /* Line numbers */
+    .line-numbers {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 50px;
+      background: linear-gradient(180deg, var(--card) 0%, #0e0e1a 100%);
+      border-right: 1px solid var(--border);
+      padding: 1rem 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+      text-align: right;
+      padding-right: 1rem;
+      user-select: none;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .line-numbers .line { height: 1.6em; }
+
+    .line-numbers .line.active {
+      color: var(--accent);
+      text-shadow: 0 0 10px var(--accent-dim);
+    }
+
+    /* The actual textarea */
+    #textarea {
+      width: 100%;
+      min-height: 400px;
+      max-height: 70vh;
+      padding: 1rem 1rem 1rem 60px;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--fg);
+      caret-color: var(--accent);
+      z-index: 3;
+      position: relative;
+    }
+
+    #textarea::placeholder {
+      color: var(--muted);
+      opacity: 0.5;
+    }
+
+    #textarea::selection {
+      background: var(--accent-dim);
+    }
+
+    /* Syntax highlighting overlay */
+    .highlights {
+      position: absolute;
+      top: 1rem;
+      left: 60px;
+      right: 1rem;
+      bottom: 1rem;
+      pointer-events: none;
+      z-index: 1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow: hidden;
+    }
+
+    .highlights .token { position: relative; }
+    .highlights .keyword { color: #c792ea; }
+    .highlights .string { color: #c3e88d; }
+    .highlights .number { color: #f78c6c; }
+    .highlights .comment { color: var(--muted); font-style: italic; }
+    .highlights .function { color: #82aaff; }
+    .highlights .operator { color: #89ddff; }
+    .highlights .bracket { color: var(--fg); }
+
+    /* Decorative elements */
+    .corner-accents {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--accent);
+      opacity: 0.3;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .corner.tl { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+    .corner.tr { top: 8px; right: 8px; border-left: none; border-bottom: none; }
+    .corner.bl { bottom: 8px; left: 8px; border-right: none; border-top: none; }
+    .corner.br { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+
+    .textarea-shell:focus-within .corner {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+
+    /* Status bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      background: linear-gradient(90deg, var(--card) 0%, #0e0e1a 100%);
+      border-top: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      gap: 1rem;
+    }
+
+    .status-left, .status-right { display: flex; align-items: center; gap: 1.5rem; }
+
+    .status-item { display: flex; align-items: center; gap: 0.5rem; }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .status-item.recording .status-dot { background: var(--warn); animation: pulse 1s ease-in-out infinite; }
+
+    .word-count { font-variant-numeric: tabular-nums; }
+    .char-count { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+    .encoding { text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* Action bar */
+    .action-bar {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0;
+      animation: slideIn 0.8s ease-out 0.5s forwards;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--fg);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--accent-dim) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .btn:hover::before { opacity: 1; }
+    .btn:active { transform: translateY(0); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .btn.primary { border-color: var(--accent); color: var(--accent); }
+    .btn.primary::before { background: linear-gradient(135deg, var(--accent) 0%, transparent 50%); }
+    .btn.primary:hover { background: var(--accent); color: var(--bg); }
+
+    .btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; }
+
+    .btn.kbd { padding: 0.5rem 0.75rem; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; }
+
+    /* Floating particles on typing */
+    .typing-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 100;
+      animation: typingBurst 0.6s ease-out forwards;
+    }
+
+    @keyframes typingBurst {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(3) translateY(-30px); opacity: 0; }
+    }
+
+    /* Ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--accent-dim);
+      transform: scale(0);
+      animation: rippleAnim 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    /* Command palette */
+    .cmd-palette {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      width: 90%;
+      max-width: 600px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow), 0 40px 100px #00000080;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .cmd-palette.open { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+
+    .cmd-input-wrapper { padding: 1rem; border-bottom: 1px solid var(--border); }
+
+    .cmd-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--fg);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .cmd-input:focus { border-color: var(--accent); }
+
+    .cmd-list { max-height: 300px; overflow-y: auto; padding: 0.5rem; }
+
+    .cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.1s;
+      font-size: 0.875rem;
+    }
+
+    .cmd-item:hover, .cmd-item.selected { background: var(--accent-dim); }
+
+    .cmd-item kbd {
+      padding: 0.2rem 0.5rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    /* Toasts */
+    .toast-container {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 1.5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow), 0 10px 40px #00000060;
+      animation: toastIn 0.3s ease-out;
+      min-width: 250px;
+    }
+
+    @keyframes toastIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .toast.success { border-left: 3px solid var(--accent); }
+    .toast.error { border-left: 3px solid var(--warn); }
+    .toast.info { border-left: 3px solid #7c3aed; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Mobile */
+    @media (max-width: 600px) {
+      .app { padding: 1rem; }
+      .line-numbers { width: 40px; }
+      #textarea { padding-left: 50px; font-size: 13px; min-height: 300px; }
+      .highlights { left: 50px; }
+      .action-bar { gap: 0.5rem; }
+      .btn { padding: 0.6rem 1rem; font-size: 0.8rem; }
+      .btn span { display: none; }
+      .btn.kbd { padding: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer">
+    <div class="grid"></div>
+    <div class="aurora aurora-1"></div>
+    <div class="aurora aurora-2"></div>
+    <div class="aurora aurora-3"></div>
+    <div class="particles" id="particles"></div>
+  </div>
+
+  <div class="app">
+    <header class="header">
+      <h1 class="title">Living Textarea</h1>
+      <p class="subtitle">Type. Watch. Feel. A textarea that breathes.</p>
+    </header>
+
+    <div class="textarea-wrapper">
+      <div class="textarea-shell" id="shell">
+        <div class="corner-accents">
+          <div class="corner tl"></div>
+          <div class="corner tr"></div>
+          <div class="corner bl"></div>
+          <div class="corner br"></div>
+        </div>
+        <div class="line-numbers" id="lineNumbers"></div>
+        <div class="highlights" id="highlights" aria-hidden="true"></div>
+        <textarea
+          id="textarea"
+          placeholder="Start typing... try Ctrl+K for commands, Ctrl+S to save"
+          spellcheck="false"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+        ></textarea>
+        <div class="status-bar">
+          <div class="status-left">
+            <div class="status-item" id="recordingStatus">
+              <div class="status-dot"></div>
+              <span>LIVE</span>
+            </div>
+            <div class="status-item">
+              <span class="word-count" id="wordCount">0</span>
+              <span>words</span>
+            </div>
+            <div class="status-item">
+              <span class="char-count" id="charCount">0</span>
+              <span>chars</span>
+            </div>
+          </div>
+          <div class="status-right">
+            <div class="status-item">
+              <span class="encoding" id="encoding">UTF-8</span>
+            </div>
+            <div class="status-item">
+              <span id="lineCol">Ln 1, Col 1</span>
+            </div>
+            <div class="status-item">
+              <span id="indentStyle">Spaces: 2</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar" id="actionBar">
+      <button class="btn primary" id="btnSave" title="Save (Ctrl+S)">
+        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+        <span>Save</span>
+      </button>
+      <button class="btn" id="btnLoad" title="Load (Ctrl+O)">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        <span>Load</span>
+      </button>
+      <button class="btn" id="btnClear" title="Clear (Ctrl+Shift+X)">
+        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        <span>Clear</span>
+      </button>
+      <button class="btn" id="btnStats" title="Stats (Ctrl+Shift+S)">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        <span>Stats</span>
+      </button>
+      <button class="btn" id="btnTheme" title="Theme (Ctrl+Shift+T)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        <span>Theme</span>
+      </button>
+      <button class="btn" id="btnFocus" title="Focus Mode (F11)">
+        <svg viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v3a2 2 0 0 1-2 2H3M3 16h3a2 2 0 0 1 2 2v3"></path></svg>
+        <span>Focus</span>
+      </button>
+      <button class="btn kbd" id="btnCmd" title="Command Palette (Ctrl+K)">⌘K</button>
+    </div>
+  </div>
+
+  <!-- Command Palette -->
+  <div class="cmd-palette" id="cmdPalette" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="cmd-input-wrapper">
+      <input type="text" class="cmd-input" id="cmdInput" placeholder="Type a command..." autocomplete="off" spellcheck="false">
+    </div>
+    <div class="cmd-list" id="cmdList"></div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <input type="file" id="fileInput" accept=".txt,.md,.js,.ts,.json,.css,.html,.py,.rs,.go" style="display: none;">
+
+  <script>
+    // ============ STATE ============
+    const state = {
+      content: '',
+      history: [],
+      historyIndex: -1,
+      maxHistory: 50,
+      theme: 'dark',
+      focusMode: false,
+      recording: true,
+      stats: { words: 0, chars: 0, lines: 1, charsNoSpace: 0 },
+      typingParticles: [],
+      lastSave: null,
+      autoSaveTimer: null,
+    };
+
+    // ============ ELEMENTS ============
+    const els = {
+      textarea: document.getElementById('textarea'),
+      shell: document.getElementById('shell'),
+      lineNumbers: document.getElementById('lineNumbers'),
+      highlights: document.getElementById('highlights'),
+      wordCount: document.getElementById('wordCount'),
+      charCount: document.getElementById('charCount'),
+      lineCol: document.getElementById('lineCol'),
+      encoding: document.getElementById('encoding'),
+      indentStyle: document.getElementById('indentStyle'),
+      recordingStatus: document.getElementById('recordingStatus'),
+      actionBar: document.getElementById('actionBar'),
+      cmdPalette: document.getElementById('cmdPalette'),
+      cmdInput: document.getElementById('cmdInput'),
+      cmdList: document.getElementById('cmdList'),
+      toastContainer: document.getElementById('toastContainer'),
+      fileInput: document.getElementById('fileInput'),
+      particles: document.getElementById('particles'),
+    };
+
+    // ============ COMMANDS ============
+    const commands = [
+      { id: 'save', label: 'Save to File', desc: 'Download current content as .txt', keys: 'Ctrl+S', action: saveFile },
+      { id: 'load', label: 'Load from File', desc: 'Open a text file', keys: 'Ctrl+O', action: loadFile },
+      { id: 'clear', label: 'Clear All', desc: 'Erase everything', keys: 'Ctrl+Shift+X', action: clearAll },
+      { id: 'stats', label: 'Show Statistics', desc: 'Detailed text analysis', keys: 'Ctrl+Shift+S', action: showStats },
+      { id: 'theme', label: 'Toggle Theme', desc: 'Switch dark/light mode', keys: 'Ctrl+Shift+T', action: toggleTheme },
+      { id: 'focus', label: 'Toggle Focus Mode', desc: 'Hide UI chrome', keys: 'F11', action: toggleFocus },
+      { id: 'wordcount', label: 'Word Count Details', desc: 'Breakdown of words, chars, lines', keys: '', action: showWordCount },
+      { id: 'uppercase', label: 'Convert to UPPERCASE', desc: 'Transform all text', keys: '', action: () => transformText(t => t.toUpperCase()) },
+      { id: 'lowercase', label: 'Convert to lowercase', desc: 'Transform all text', keys: '', action: () => transformText(t => t.toLowerCase()) },
+      { id: 'titlecase', label: 'Convert to Title Case', desc: 'Capitalize each word', keys: '', action: () => transformText(t => t.replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.substr(1).toLowerCase())) },
+      { id: 'reverse', label: 'Reverse Text', desc: 'Flip the entire content', keys: '', action: () => transformText(t => t.split('').reverse().join('')) },
+      { id: 'shuffle', label: 'Shuffle Lines', desc: 'Randomize line order', keys: '', action: shuffleLines },
+      { id: 'sort', label: 'Sort Lines', desc: 'Alphabetically sort lines', keys: '', action: sortLines },
+      { id: 'dedupe', label: 'Remove Duplicate Lines', desc: 'Keep only unique lines', keys: '', action: dedupeLines },
+      { id: 'trim', label: 'Trim Whitespace', desc: 'Remove leading/trailing spaces per line', keys: '', action: () => transformText(t => t.split('\n').map(l => l.trim()).join('\n')) },
+      { id: 'linenos', label: 'Add Line Numbers', desc: 'Prefix each line with number', keys: '', action: addLineNumbers },
+      { id: 'timestamp', label: 'Insert Timestamp', desc: 'Add current date/time at cursor', keys: '', action: insertTimestamp },
+      { id: 'lorem', label: 'Insert Lorem Ipsum', desc: 'Generate placeholder text', keys: '', action: insertLorem },
+      { id: 'zen', label: 'Zen Mode', desc: 'Minimal distraction-free writing', keys: '', action: toggleZen },
+      { id: 'export', label: 'Export as HTML', desc: 'Save styled HTML version', keys: '', action: exportHTML },
+      { id: 'speak', label: 'Read Aloud', desc: 'Text-to-speech', keys: '', action: speakText },
+    ];
+
+    let cmdFilter = '';
+    let cmdSelectedIndex = 0;
+
+    // ============ INIT ============
+    function init() {
+      createBackgroundParticles();
+      renderLineNumbers();
+      updateStats();
+      renderCommands();
+      bindEvents();
+      loadFromStorage();
+      startAutoSave();
+      requestAnimationFrame(animateBackground);
+    }
+
+    // ============ BACKGROUND ============
+    function createBackgroundParticles() {
+      const count = 30;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDelay = Math.random() * 8 + 's';
+        p.style.animationDuration = (6 + Math.random() * 4) + 's';
+        els.particles.appendChild(p);
+      }
+    }
+
+    function animateBackground() {
+      requestAnimationFrame(animateBackground);
+    }
+
+    // ============ TYPING PARTICLES ============
+    function spawnTypingParticle(x, y) {
+      const particle = document.createElement('div');
+      particle.className = 'typing-particle';
+      particle.style.left = x + 'px';
+      particle.style.top = y + 'px';
+      const hue = 160 + Math.random() * 40;
+      particle.style.background = `hsl(${hue}, 100%, 50%)`;
+      particle.style.width = particle.style.height = (2 + Math.random() * 4) + 'px';
+      document.body.appendChild(particle);
+      setTimeout(() => particle.remove(), 600);
+    }
+
+    // ============ RIPPLE ============
+    function createRipple(x, y, element) {
+      const ripple = document.createElement('div');
+      ripple.className = 'ripple';
+      const size = Math.max(element.offsetWidth, element.offsetHeight);
+      ripple.style.width = ripple.style.height = size + 'px';
+      ripple.style.left = (x - element.getBoundingClientRect().left - size / 2) + 'px';
+      ripple.style.top = (y - element.getBoundingClientRect().top - size / 2) + 'px';
+      element.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    }
+
+    // ============ SYNTAX HIGHLIGHTING ============
+    function highlightCode(text) {
+      // Simple regex-based highlighting for common patterns
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\b(const|let|var|function|return|if|else|for|while|class|import|export|from|async|await|try|catch|finally|new|this|super|extends|implements|interface|type|enum|public|private|protected|static|abstract|default|switch|case|break|continue|do|in|of|instanceof|typeof|void|delete|yield)\b/g, '<span class="token keyword">$1</span>')
+        .replace(/\b(true|false|null|undefined)\b/g, '<span class="token keyword">$1</span>')
+        .replace(/("([^"\\]|\\.)*"|'([^'\\]|\\.)*'|`([^`\\]|\\.)*`)/g, '<span class="token string">$1</span>')
+        .replace(/\b(\d+\.?\d*)\b/g, '<span class="token number">$1</span>')
+        .replace(/(\/\/.*$)/gm, '<span class="token comment">$1</span>')
+        .replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="token comment">$1</span>')
+        .replace(/\b([a-zA-Z_$][\w$]*)\s*(?=\()/g, '<span class="token function">$1</span>')
+        .replace(/([{}()\[\]])/g, '<span class="token bracket">$1</span>')
+        .replace(/([=+\-*/%<>!&|^~?:])/g, '<span class="token operator">$1</span>');
+    }
+
+    // ============ LINE NUMBERS ============
+    function renderLineNumbers() {
+      const lines = state.content.split('\n');
+      const lineCount = Math.max(lines.length, 1);
+      let html = '';
+      for (let i = 1; i <= lineCount; i++) {
+        html += `<div class="line" data-line="${i}">${i}</div>`;
+      }
+      els.lineNumbers.innerHTML = html;
+    }
+
+    function updateActiveLine() {
+      const textarea = els.textarea;
+      const start = textarea.selectionStart;
+      const text = textarea.value.substring(0, start);
+      const lineNum = text.split('\n').length;
+      document.querySelectorAll('.line').forEach((el, i) => {
+        el.classList.toggle('active', i + 1 === lineNum);
+      });
+      els.lineCol.textContent = `Ln ${lineNum}, Col ${start - text.lastIndexOf('\n')}`;
+    }
+
+    // ============ STATS ============
+    function updateStats() {
+      const text = state.content;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const chars = text.length;
+      const lines = text.split('\n').length;
+      const charsNoSpace = text.replace(/\s/g, '').length;
+
+      state.stats = { words, chars, lines, charsNoSpace };
+      els.wordCount.textContent = words.toLocaleString();
+      els.charCount.textContent = chars.toLocaleString();
+    }
+
+    // ============ HISTORY ============
+    function pushHistory() {
+      if (state.history[state.historyIndex] === state.content) return;
+      state.history = state.history.slice(0, state.historyIndex + 1);
+      state.history.push(state.content);
+      if (state.history.length > state.maxHistory) state.history.shift();
+      else state.historyIndex++;
+    }
+
+    function undo() {
+      if (state.historyIndex > 0) {
+        state.historyIndex--;
+        state.content = state.history[state.historyIndex];
+        els.textarea.value = state.content;
+        syncAll();
+      }
+    }
+
+    function redo() {
+      if (state.historyIndex < state.history.length - 1) {
+        state.historyIndex++;
+        state.content = state.history[state.historyIndex];
+        els.textarea.value = state.content;
+        syncAll();
+      }
+    }
+
+    // ============ SYNC ============
+    function syncAll() {
+      renderLineNumbers();
+      updateStats();
+      updateActiveLine();
+      els.highlights.innerHTML = highlightCode(state.content);
+      saveToStorage();
+    }
+
+    // ============ STORAGE ============
+    function saveToStorage() {
+      try {
+        localStorage.setItem('living-textarea-content', state.content);
+        localStorage.setItem('living-textarea-theme', state.theme);
+      } catch (e) {}
+    }
+
+    function loadFromStorage() {
+      try {
+        const saved = localStorage.getItem('living-textarea-content');
+        const theme = localStorage.getItem('living-textarea-theme');
+        if (saved) {
+          state.content = saved;
+          els.textarea.value = state.content;
+          pushHistory();
+        }
+        if (theme) {
+          state.theme = theme;
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+      } catch (e) {}
+      syncAll();
+    }
+
+    // ============ AUTO SAVE ============
+    function startAutoSave() {
+      state.autoSaveTimer = setInterval(() => {
+        if (state.content && state.content !== localStorage.getItem('living-textarea-content')) {
+          saveToStorage();
+          state.lastSave = Date.now();
+        }
+      }, 5000);
+    }
+
+    // ============ EVENTS ============
+    function bindEvents() {
+      // Textarea input
+      els.textarea.addEventListener('input', (e) => {
+        state.content = e.target.value;
+        pushHistory();
+        syncAll();
+        spawnParticlesAtCursor();
+      });
+
+      els.textarea.addEventListener('keydown', (e) => {
+        // Shortcuts
+        if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveFile(); }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'o') { e.preventDefault(); loadFile(); }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); openCmdPalette(); }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'X') { e.preventDefault(); clearAll(); }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'S') { e.preventDefault(); showStats(); }
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'T') { e.preventDefault(); toggleTheme(); }
+        if (e.key === 'F11') { e.preventDefault(); toggleFocus(); }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+          if (e.shiftKey) redo(); else undo();
+        }
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          insertAtCursor('  ');
+        }
+        if (e.key === 'Enter') {
+          // Auto-indent
+          const start = els.textarea.selectionStart;
+          const text = els.textarea.value;
+          const lineStart = text.lastIndexOf('\n', start - 1) + 1;
+          const currentLine = text.slice(lineStart, start);
+          const indent = currentLine.match(/^\s*/)[0];
+          if (indent) {
+            e.preventDefault();
+            insertAtCursor('\n' + indent);
+          }
+        }
+      });
+
+      els.textarea.addEventListener('keyup', updateActiveLine);
+      els.textarea.addEventListener('click', updateActiveLine);
+      els.textarea.addEventListener('scroll', () => {
+        els.lineNumbers.scrollTop = els.textarea.scrollTop;
+        els.highlights.scrollTop = els.textarea.scrollTop;
+      });
+
+      // Buttons
+      document.getElementById('btnSave').addEventListener('click', saveFile);
+      document.getElementById('btnLoad').addEventListener('click', loadFile);
+      document.getElementById('btnClear').addEventListener('click', clearAll);
+      document.getElementById('btnStats').addEventListener('click', showStats);
+      document.getElementById('btnTheme').addEventListener('click', toggleTheme);
+      document.getElementById('btnFocus').addEventListener('click', toggleFocus);
+      document.getElementById('btnCmd').addEventListener('click', openCmdPalette);
+
+      // Ripple on button click
+      document.querySelectorAll('.btn').forEach(btn => {
+        btn.addEventListener('click', (e) => createRipple(e.clientX, e.clientY, btn));
+      });
+
+      // Command palette
+      els.cmdInput.addEventListener('input', (e) => {
+        cmdFilter = e.target.value.toLowerCase();
+        cmdSelectedIndex = 0;
+        renderCommands();
+      });
+      els.cmdInput.addEventListener('keydown', (e) => {
+        const items = els.cmdList.querySelectorAll('.cmd-item:not([hidden])');
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          cmdSelectedIndex = Math.min(cmdSelectedIndex + 1, items.length - 1);
+          renderCommands();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          cmdSelectedIndex = Math.max(cmdSelectedIndex - 1, 0);
+          renderCommands();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (items[cmdSelectedIndex]) items[cmdSelectedIndex].click();
+        } else if (e.key === 'Escape') {
+          closeCmdPalette();
+        }
+      });
+
+      // Close palette on outside click
+      document.addEventListener('click', (e) => {
+        if (els.cmdPalette.classList.contains('open') && !els.cmdPalette.contains(e.target) && e.target !== document.getElementById('btnCmd')) {
+          closeCmdPalette();
+        }
+      });
+
+      // Focus mode escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.focusMode) toggleFocus();
+      });
+    }
+
+    // ============ COMMAND PALETTE ============
+    function renderCommands() {
+      const filtered = commands.filter(c =>
+        c.label.toLowerCase().includes(cmdFilter) ||
+        c.desc.toLowerCase().includes(cmdFilter) ||
+        c.keys.toLowerCase().includes(cmdFilter)
+      );
+      els.cmdList.innerHTML = filtered.map((cmd, i) => `
+        <div class="cmd-item ${i === cmdSelectedIndex ? 'selected' : ''}" data-id="${cmd.id}" tabindex="-1">
+          <span>${cmd.label}</span>
+          ${cmd.keys ? `<kbd>${cmd.keys}</kbd>` : ''}
+        </div>
+      `).join('');
+
+      els.cmdList.querySelectorAll('.cmd-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const cmd = commands.find(c => c.id === item.dataset.id);
+          if (cmd) { cmd.action(); closeCmdPalette(); }
+        });
+      });
+    }
+
+    function openCmdPalette() {
+      els.cmdPalette.classList.add('open');
+      els.cmdInput.value = '';
+      cmdFilter = '';
+      cmdSelectedIndex = 0;
+      renderCommands();
+      setTimeout(() => els.cmdInput.focus(), 50);
+    }
+
+    function closeCmdPalette() {
+      els.cmdPalette.classList.remove('open');
+      els.textarea.focus();
+    }
+
+    // ============ ACTIONS ============
+    function saveFile() {
+      const blob = new Blob([state.content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `living-textarea-${Date.now()}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Saved!', 'File downloaded', 'success');
+    }
+
+    function loadFile() {
+      els.fileInput.click();
+    }
+
+    els.fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        state.content = evt.target.result;
+        els.textarea.value = state.content;
+        pushHistory();
+        syncAll();
+        showToast('Loaded!', file.name, 'success');
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    function clearAll() {
+      if (state.content && !confirm('Clear all content? This cannot be undone.')) return;
+      state.content = '';
+      els.textarea.value = '';
+      pushHistory();
+      syncAll();
+      showToast('Cleared', 'All content removed', 'info');
+    }
+
+    function showStats() {
+      const s = state.stats;
+      const readingTime = Math.ceil(s.words / 200);
+      const speakingTime = Math.ceil(s.words / 130);
+      showToast(
+        `Stats: ${s.words.toLocaleString()} words, ${s.chars.toLocaleString()} chars, ${s.lines} lines`,
+        `~${readingTime} min read • ~${speakingTime} min speak`,
+        'info'
+      );
+    }
+
+    function showWordCount() {
+      showStats();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      saveToStorage();
+      showToast('Theme', `Switched to ${state.theme} mode`, 'success');
+    }
+
+    function toggleFocus() {
+      state.focusMode = !state.focusMode;
+      document.body.classList.toggle('focus-mode', state.focusMode);
+      els.actionBar.style.display = state.focusMode ? 'none' : 'flex';
+      els.header.style.display = state.focusMode ? 'none' : 'block';
+      showToast(state.focusMode ? 'Focus Mode On' : 'Focus Mode Off', state.focusMode ? 'UI hidden - press Esc to exit' : 'UI restored', 'info');
+    }
+
+    function toggleZen() {
+      toggleFocus();
+      els.statusBar = document.querySelector('.status-bar');
+      if (els.statusBar) els.statusBar.style.display = state.focusMode ? 'none' : 'flex';
+    }
+
+    function transformText(fn) {
+      state.content = fn(state.content);
+      els.textarea.value = state.content;
+      pushHistory();
+      syncAll();
+      showToast('Transformed', 'Text modified', 'success');
+    }
+
+    function shuffleLines() {
+      const lines = state.content.split('\n');
+      for (let i = lines.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [lines[i], lines[j]] = [lines[j], lines[i]];
+      }
+      state.content = lines.join('\n');
+      els.textarea.value = state.content;
+      pushHistory();
+      syncAll();
+      showToast('Shuffled', 'Lines randomized', 'success');
+    }
+
+    function sortLines() {
+      const lines = state.content.split('\n').sort((a, b) => a.localeCompare(b));
+      state.content = lines.join('\n');
+      els.textarea.value = state.content;
+      pushHistory();
+      syncAll();
+      showToast('Sorted', 'Lines alphabetized', 'success');
+    }
+
+    function dedupeLines() {
+      const lines = state.content.split('\n');
+      const seen = new Set();
+      const unique = lines.filter(l => {
+        if (seen.has(l)) return false;
+        seen.add(l);
+        return true;
+      });
+      state.content = unique.join('\n');
+      els.textarea.value = state.content;
+      pushHistory();
+      syncAll();
+      showToast('Deduplicated', `${lines.length - unique.length} duplicate lines removed`, 'success');
+    }
+
+    function addLineNumbers() {
+      const lines = state.content.split('\n');
+      state.content = lines.map((l, i) => `${String(i + 1).padStart(String(lines.length).length, '0')}. ${l}`).join('\n');
+      els.textarea.value = state.content;
+      pushHistory();
+      syncAll();
+      showToast('Line Numbers Added', 'Each line prefixed', 'success');
+    }
+
+    function insertTimestamp() {
+      const now = new Date();
+      const stamp = now.toISOString().replace('T', ' ').slice(0, 19);
+      insertAtCursor(stamp);
+      showToast('Timestamp Inserted', stamp, 'success');
+    }
+
+    function insertLorem() {
+      const lorem = `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.`;
+      insertAtCursor(lorem);
+      showToast('Lorem Ipsum Inserted', 'Placeholder text added', 'success');
+    }
+
+    function exportHTML() {
+      const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Exported from Living Textarea</title>
+  <style>
+    body { font-family: 'JetBrains Mono', monospace; max-width: 800px; margin: 2rem auto; padding: 0 1rem; line-height: 1.7; }
+    pre { background: #1e1e2e; padding: 1.5rem; border-radius: 8px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <pre>${state.content.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+</body></html>`;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `living-textarea-export-${Date.now()}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported as HTML', 'Styled HTML file downloaded', 'success');
+    }
+
+    function speakText() {
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(state.content || 'Nothing to read');
+        utter.rate = 1;
+        utter.pitch = 1;
+        speechSynthesis.speak(utter);
+        showToast('Reading Aloud', 'Text-to-speech started', 'success');
+      } else {
+        showToast('Not Supported', 'Speech synthesis unavailable', 'error');
+      }
+    }
+
+    // ============ HELPERS ============
+    function insertAtCursor(text) {
+      const ta = els.textarea;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      state.content = state.content.slice(0, start) + text + state.content.slice(end);
+      ta.value = state.content;
+      ta.setSelectionRange(start + text.length, start + text.length);
+      pushHistory();
+      syncAll();
+      ta.focus();
+    }
+
+    function spawnParticlesAtCursor() {
+      const ta = els.textarea;
+      const rect = ta.getBoundingClientRect();
+      const start = ta.selectionStart;
+      const text = ta.value.substring(0, start);
+      const lines = text.split('\n');
+      const lineHeight = 22.4; // 14px * 1.6
+      const paddingTop = 16; // 1rem
+      const x = rect.left + 60 + (lines[lines.length - 1].length * 8.4); // approximate char width
+      const y = rect.top + paddingTop + (lines.length - 1) * lineHeight;
+      if (Math.random() < 0.3) spawnTypingParticle(x, y);
+    }
+
+    function showToast(title, desc, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `
+        <strong>${title}</strong>
+        <span>${desc}</span>
+      `;
+      els.toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.style.animation = 'toastIn 0.3s ease-out reverse';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // ============ START ============
+    init();
+  </script>
+</body>
+</html>
