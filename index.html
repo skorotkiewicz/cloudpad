@@ -4,18 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cloudpad — Living Textarea</title>
-  <link rel="stylesheet" href="./src/styles.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='white' stroke='%23252d48' stroke-width='2' d='M9 26a8 8 0 0 1-1-16 9 9 0 0 1 17 2 7 7 0 0 1-1 14Z'/%3E%3Cpath fill='none' stroke='%23252d48' stroke-width='2' d='M10 15v3m12-3v3m-9 1q3 4 6 0'/%3E%3C/svg%3E">
-  <script type="module">
-    // Browsers block external ES modules when opening index.html from disk.
-    if (location.protocol === 'file:') {
-      const script = document.createElement('script');
-      script.src = './src/app.js';
-      document.head.append(script);
-    } else {
-      import('./src/app.js');
-    }
-  </script>
 </head>
 <body>
   <canvas id="landscape" aria-hidden="true"></canvas>
@@ -108,5 +97,6 @@
   </dialog>
   <div id="toast" role="status" hidden></div>
   <input type="file" id="fileInput" accept="text/*,.txt,.md,.js,.ts,.json,.css,.html,.py,.rs,.go,.csv" hidden>
+  <script type="module" src="/src/app.js"></script>
 </body>
 </html>

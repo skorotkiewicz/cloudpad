@@ -1,3 +1,5 @@
+import "./styles.css";
+
 const $ = id => document.getElementById(id);
 const editor = $('textarea');
 const filename = $('fileName');
